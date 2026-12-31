@@ -1,0 +1,8 @@
+node_modules/
+c_engine/*.exe
+c_engine/bst_engine
+c_engine/test_bst
+.env
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,64 @@
+50|Food|Pizza
+25|Animals|Elephant
+75|Places|Library
+12|Objects|Umbrella
+37|Food|Sushi
+62|Sports|Basketball
+87|Movies & Tech|Smartphone
+6|Animals|Penguin
+18|Places|Airport
+31|Objects|Telescope
+43|Food|Croissant
+56|Sports|Archery
+68|Movies & Tech|Algorithm
+81|Animals|Chameleon
+93|Places|Subway
+3|Objects|Compass
+9|Food|Avocado
+15|Sports|Surfing
+21|Movies & Tech|Satellite
+28|Animals|Octopus
+34|Places|Museum
+40|Objects|Lantern
+46|Food|Ramen
+53|Sports|Fencing
+59|Movies & Tech|Firewall
+65|Animals|Flamingo
+71|Places|Lighthouse
+78|Objects|Hourglass
+84|Food|Tacos
+90|Sports|Badminton
+96|Movies & Tech|Hologram
+1|Animals|Kangaroo
+4|Places|Volcano
+7|Objects|Backpack
+11|Food|Pancakes
+14|Sports|Kayaking
+17|Movies & Tech|Keyboard
+20|Animals|Hedgehog
+23|Places|Aquarium
+27|Objects|Microscope
+30|Food|Espresso
+33|Sports|Gymnastics
+36|Movies & Tech|Database
+39|Animals|Dolphin
+42|Places|Pyramid
+45|Objects|Scissors
+48|Food|Dumplings
+51|Sports|Triathlon
+54|Movies & Tech|Bluetooth
+57|Animals|Peacock
+60|Places|Observatory
+63|Objects|Thermos
+66|Food|Gelato
+69|Sports|Snowboarding
+72|Movies & Tech|Encryption
+74|Animals|Platypus
+77|Places|Greenhouse
+80|Objects|Metronome
+83|Food|Waffles
+86|Sports|Volleyball
+89|Movies & Tech|Compiler
+92|Animals|Raccoon
+95|Places|Waterfall
+98|Objects|Binoculars
