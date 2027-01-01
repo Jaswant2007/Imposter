@@ -164,7 +164,9 @@ export class GameManager {
   }
 
   joinRoom(rawCode, rawName) {
-    const code = typeof rawCode === 'string' ? rawCode.trim().toUpperCase() : '';
+    const code = typeof rawCode === 'string'
+      ? rawCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
+      : '';
     const name = sanitizeName(rawName);
 
     if (!code) throw new Error('Please enter a room code.');

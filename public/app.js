@@ -11,10 +11,16 @@ const state = {
   lastPhase: null,
   lastPhaseEndsAt: null,
   selectedVoteId: null,
-  resultTimers: []
+  resultTimers: [],
+  quick: {
+    players: [],
+    round: null,
+    peekIndex: 0
+  }
 };
 
 const el = {
+  splashOverlay: document.getElementById('splashOverlay'),
   topbar: document.getElementById('topbar'),
   headerRoomCode: document.getElementById('headerRoomCode'),
   connBadge: document.getElementById('connBadge'),
@@ -27,11 +33,43 @@ const el = {
   loadingText: document.getElementById('loadingText'),
 
   screenHome: document.getElementById('screenHome'),
+  screenQuickPeek: document.getElementById('screenQuickPeek'),
+  screenQuickDiscuss: document.getElementById('screenQuickDiscuss'),
   screenLobby: document.getElementById('screenLobby'),
   screenReveal: document.getElementById('screenReveal'),
   screenPlay: document.getElementById('screenPlay'),
   screenVoting: document.getElementById('screenVoting'),
   screenResult: document.getElementById('screenResult'),
+
+  tabQuickPlay: document.getElementById('tabQuickPlay'),
+  tabOnlineRoom: document.getElementById('tabOnlineRoom'),
+  panelQuickPlay: document.getElementById('panelQuickPlay'),
+  panelOnlineRoom: document.getElementById('panelOnlineRoom'),
+
+  quickNameInput: document.getElementById('quickNameInput'),
+  quickAddBtn: document.getElementById('quickAddBtn'),
+  quickPlayerList: document.getElementById('quickPlayerList'),
+  quickCountBadge: document.getElementById('quickCountBadge'),
+  quickEmptyHint: document.getElementById('quickEmptyHint'),
+  quickCategorySelect: document.getElementById('quickCategorySelect'),
+  quickStartBtn: document.getElementById('quickStartBtn'),
+
+  quickPeekProgressText: document.getElementById('quickPeekProgressText'),
+  quickPeekPlayerName: document.getElementById('quickPeekPlayerName'),
+  quickFlipCard: document.getElementById('quickFlipCard'),
+  quickRoleTag: document.getElementById('quickRoleTag'),
+  quickWordDisplay: document.getElementById('quickWordDisplay'),
+  quickSubDisplay: document.getElementById('quickSubDisplay'),
+  quickNextPlayerBtn: document.getElementById('quickNextPlayerBtn'),
+  quickCancelBtn: document.getElementById('quickCancelBtn'),
+
+  quickDiscussCategory: document.getElementById('quickDiscussCategory'),
+  quickRevealBox: document.getElementById('quickRevealBox'),
+  quickResultImposter: document.getElementById('quickResultImposter'),
+  quickResultWord: document.getElementById('quickResultWord'),
+  quickRevealAnswerBtn: document.getElementById('quickRevealAnswerBtn'),
+  quickPlayAgainBtn: document.getElementById('quickPlayAgainBtn'),
+  quickEditPlayersBtn: document.getElementById('quickEditPlayersBtn'),
 
   playerNameInput: document.getElementById('playerNameInput'),
   createRoomBtn: document.getElementById('createRoomBtn'),
@@ -108,6 +146,8 @@ function setConnectionStatus(online) {
 function showScreen(name) {
   const map = {
     HOME: el.screenHome,
+    QUICK_PEEK: el.screenQuickPeek,
+    QUICK_DISCUSS: el.screenQuickDiscuss,
     LOBBY: el.screenLobby,
     REVEAL: el.screenReveal,
     PLAY: el.screenPlay,
@@ -117,9 +157,183 @@ function showScreen(name) {
   for (const [key, node] of Object.entries(map)) {
     node.hidden = key !== name;
   }
-  el.topbar.hidden = name === 'HOME';
+  const isOnlineScreen = ['LOBBY', 'REVEAL', 'PLAY', 'VOTING', 'RESULT'].includes(name);
+  el.topbar.hidden = !isOnlineScreen;
 }
 
+function dismissSplash(immediate = false) {
+  if (!el.splashOverlay || el.splashOverlay.hidden) return;
+  if (immediate) {
+    el.splashOverlay.hidden = true;
+    return;
+  }
+  el.splashOverlay.classList.add('is-leaving');
+  setTimeout(() => {
+    el.splashOverlay.hidden = true;
+  }, 360);
+}
+
+el.splashOverlay.addEventListener('click', () => dismissSplash(false));
+
+function setHomeMode(mode) {
+  const isQuick = mode === 'quick';
+  el.tabQuickPlay.classList.toggle('active', isQuick);
+  el.tabOnlineRoom.classList.toggle('active', !isQuick);
+  el.tabQuickPlay.setAttribute('aria-selected', String(isQuick));
+  el.tabOnlineRoom.setAttribute('aria-selected', String(!isQuick));
+  el.panelQuickPlay.hidden = !isQuick;
+  el.panelOnlineRoom.hidden = isQuick;
+}
+
+el.tabQuickPlay.addEventListener('click', () => setHomeMode('quick'));
+el.tabOnlineRoom.addEventListener('click', () => setHomeMode('online'));
+
+// --- Pass & Play (Quick Local Game) ---
+function renderQuickPlayers() {
+  const list = state.quick.players;
+  el.quickCountBadge.textContent = `${list.length} / 12`;
+  el.quickEmptyHint.hidden = list.length >= 3;
+  el.quickStartBtn.disabled = list.length < 3;
+  el.quickStartBtn.textContent = list.length < 3
+    ? `Start Game (Need ${3 - list.length} More)`
+    : `Start Game (${list.length} Players)`;
+
+  el.quickPlayerList.innerHTML = '';
+  list.forEach((name, idx) => {
+    const li = document.createElement('li');
+    li.className = 'player-chip';
+    const span = document.createElement('span');
+    span.textContent = name;
+    const rm = document.createElement('button');
+    rm.type = 'button';
+    rm.className = 'chip-remove';
+    rm.textContent = '×';
+    rm.setAttribute('aria-label', `Remove ${name}`);
+    rm.addEventListener('click', () => {
+      state.quick.players.splice(idx, 1);
+      renderQuickPlayers();
+    });
+    li.append(span, rm);
+    el.quickPlayerList.appendChild(li);
+  });
+}
+
+function addQuickPlayer() {
+  const raw = el.quickNameInput.value.trim().replace(/\s+/g, ' ').slice(0, 20);
+  if (!raw) {
+    showToast('Enter a player name first.', true);
+    return;
+  }
+  if (state.quick.players.length >= 12) {
+    showToast('Maximum 12 players.', true);
+    return;
+  }
+  if (state.quick.players.some((p) => p.toLowerCase() === raw.toLowerCase())) {
+    showToast(`"${raw}" is already in the list.`, true);
+    return;
+  }
+  state.quick.players.push(raw);
+  el.quickNameInput.value = '';
+  el.quickNameInput.focus();
+  renderQuickPlayers();
+}
+
+el.quickAddBtn.addEventListener('click', addQuickPlayer);
+el.quickNameInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    addQuickPlayer();
+  }
+});
+
+async function startQuickGame() {
+  setLoading(true, 'Picking word from C BST...');
+  try {
+    const data = await apiJson('/api/quick-game', {
+      method: 'POST',
+      body: JSON.stringify({
+        playerNames: state.quick.players,
+        category: el.quickCategorySelect.value
+      })
+    });
+    state.quick.round = data;
+    state.quick.peekIndex = 0;
+    renderQuickPeek();
+    showScreen('QUICK_PEEK');
+  } catch (err) {
+    showToast(err.message, true);
+  } finally {
+    setLoading(false);
+  }
+}
+
+function renderQuickPeek() {
+  const round = state.quick.round;
+  const idx = state.quick.peekIndex;
+  const player = round.players[idx];
+  el.quickFlipCard.classList.remove('is-flipped');
+  el.quickPeekProgressText.textContent = `${idx + 1} / ${round.players.length}`;
+  el.quickPeekPlayerName.textContent = player.name;
+
+  if (player.isImposter) {
+    el.quickRoleTag.textContent = 'IMPOSTER';
+    el.quickWordDisplay.textContent = 'BLUFF!';
+    el.quickSubDisplay.textContent = 'You do not know the secret word. Blend in!';
+  } else {
+    el.quickRoleTag.textContent = 'CREWMATE';
+    el.quickWordDisplay.textContent = round.word;
+    el.quickSubDisplay.textContent = `Category: ${round.category}`;
+  }
+
+  el.quickNextPlayerBtn.textContent = idx + 1 < round.players.length
+    ? 'I Peeked — Next Player'
+    : 'Everyone Peeked — Start Discussion';
+}
+
+el.quickStartBtn.addEventListener('click', startQuickGame);
+el.quickNextPlayerBtn.addEventListener('click', () => {
+  const round = state.quick.round;
+  if (!round) return;
+  if (state.quick.peekIndex + 1 < round.players.length) {
+    state.quick.peekIndex++;
+    renderQuickPeek();
+  } else {
+    el.quickDiscussCategory.textContent = round.category;
+    el.quickRevealBox.hidden = true;
+    el.quickRevealBox.classList.remove('visible');
+    el.quickRevealAnswerBtn.hidden = false;
+    el.quickPlayAgainBtn.hidden = true;
+    showScreen('QUICK_DISCUSS');
+  }
+});
+
+el.quickCancelBtn.addEventListener('click', () => showScreen('HOME'));
+el.quickEditPlayersBtn.addEventListener('click', () => showScreen('HOME'));
+
+el.quickRevealAnswerBtn.addEventListener('click', () => {
+  const round = state.quick.round;
+  if (!round) return;
+  const imposter = round.players.find((p) => p.isImposter);
+  el.quickResultImposter.textContent = imposter ? imposter.name : '---';
+  el.quickResultWord.textContent = round.word;
+  el.quickRevealBox.hidden = false;
+  requestAnimationFrame(() => el.quickRevealBox.classList.add('visible'));
+  el.quickRevealAnswerBtn.hidden = true;
+  el.quickPlayAgainBtn.hidden = false;
+});
+
+el.quickPlayAgainBtn.addEventListener('click', startQuickGame);
+
+// Tap-and-hold flip for Pass & Play
+el.quickFlipCard.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  el.quickFlipCard.classList.add('is-flipped');
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach((evt) => {
+  el.quickFlipCard.addEventListener(evt, () => el.quickFlipCard.classList.remove('is-flipped'));
+});
+
+// --- API & Socket Helpers ---
 async function apiJson(url, options = {}) {
   const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
   if (state.token) {
@@ -165,13 +379,8 @@ function connectSocket() {
   });
   state.socket = socket;
 
-  socket.on('connect', () => {
-    setConnectionStatus(true);
-  });
-
-  socket.on('disconnect', () => {
-    setConnectionStatus(false);
-  });
+  socket.on('connect', () => setConnectionStatus(true));
+  socket.on('disconnect', () => setConnectionStatus(false));
 
   socket.on('connect_error', (err) => {
     setConnectionStatus(false);
@@ -409,7 +618,6 @@ function renderResult(room, me) {
   el.resultWaitText.hidden = isHost;
 }
 
-// Synced timer loop
 setInterval(() => {
   const room = state.room;
   if (!room || !room.phaseEndsAt) return;
@@ -430,19 +638,14 @@ setInterval(() => {
   }
 }, 150);
 
-// Tap-and-hold role reveal card
-function setCardFlipped(flipped) {
-  el.revealCard.classList.toggle('is-flipped', flipped);
-}
 el.revealCard.addEventListener('pointerdown', (e) => {
   e.preventDefault();
-  setCardFlipped(true);
+  el.revealCard.classList.add('is-flipped');
 });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach((evt) => {
-  el.revealCard.addEventListener(evt, () => setCardFlipped(false));
+  el.revealCard.addEventListener(evt, () => el.revealCard.classList.remove('is-flipped'));
 });
 
-// UI Event listeners
 el.createRoomBtn.addEventListener('click', async () => {
   const playerName = el.playerNameInput.value;
   setLoading(true, 'Creating room...');
@@ -464,7 +667,7 @@ el.createRoomBtn.addEventListener('click', async () => {
 
 el.joinRoomBtn.addEventListener('click', async () => {
   const playerName = el.playerNameInput.value;
-  const code = el.roomCodeInput.value.trim().toUpperCase();
+  const code = el.roomCodeInput.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
   setLoading(true, 'Joining room...');
   try {
     const data = await apiJson(`/api/rooms/${encodeURIComponent(code)}/join`, {
@@ -525,19 +728,28 @@ el.leaveBtn.addEventListener('click', () => {
 });
 
 async function bootstrap() {
+  renderQuickPlayers();
+
   try {
     const catData = await apiJson('/api/categories');
     for (const c of catData.categories || []) {
-      const opt = document.createElement('option');
-      opt.value = c.name;
-      opt.textContent = `${c.name} (${c.count})`;
-      el.categorySelect.appendChild(opt);
+      const label = `${c.name} (${c.count})`;
+      const opt1 = document.createElement('option');
+      opt1.value = c.name;
+      opt1.textContent = label;
+      el.categorySelect.appendChild(opt1);
+
+      const opt2 = document.createElement('option');
+      opt2.value = c.name;
+      opt2.textContent = label;
+      el.quickCategorySelect.appendChild(opt2);
     }
   } catch {
     // Non-fatal on home screen
   }
 
   if (state.token) {
+    dismissSplash(true);
     setLoading(true, 'Reconnecting to room...');
     try {
       const data = await apiJson('/api/rooms/me');
@@ -550,6 +762,8 @@ async function bootstrap() {
     }
   } else {
     showScreen('HOME');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => dismissSplash(reduced), reduced ? 0 : 1050);
   }
 }
 

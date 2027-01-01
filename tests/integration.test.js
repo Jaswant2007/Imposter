@@ -178,6 +178,18 @@ describe('End-to-end 3-client round with real C BST engine', () => {
       await waitFor(() => c1.updates.at(-1)?.room?.phase === 'LOBBY');
       assert.equal(c1.updates.at(-1).me.role, null);
       assert.equal(c1.updates.at(-1).me.word, null);
+
+      // 9. Quick Pass & Play endpoint uses real C BST
+      const quickRes = await fetch(`${baseUrl}/api/quick-game`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ playerNames: ['Sam', 'Mia', 'Leo'], category: 'Food' })
+      });
+      assert.equal(quickRes.status, 200);
+      const quickData = await quickRes.json();
+      assert.equal(quickData.category, 'Food');
+      assert.ok(typeof quickData.word === 'string' && quickData.word.length > 0);
+      assert.equal(quickData.players.filter((p) => p.isImposter).length, 1);
     } finally {
       c1?.socket?.disconnect();
       c2?.socket?.disconnect();

@@ -22,7 +22,11 @@ describe('GameManager state machine and secrecy', () => {
     assert.throws(() => gm.joinRoom(room.code, 'alice'), /already taken/);
     assert.throws(() => gm.joinRoom(room.code, '   '), /valid player name/);
 
-    for (let i = 1; i < MAX_PLAYERS; i++) {
+    // Lowercase / whitespace-padded room code should still join cleanly
+    const joined = gm.joinRoom(` ${room.code.toLowerCase()} `, 'Zoe');
+    assert.equal(joined.player.name, 'Zoe');
+
+    for (let i = 2; i < MAX_PLAYERS; i++) {
       gm.joinRoom(room.code, `Player${i}`);
     }
     assert.throws(() => gm.joinRoom(room.code, 'Extra'), /Room is full/);

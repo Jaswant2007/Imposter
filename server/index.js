@@ -1,4 +1,5 @@
 import http from 'node:http';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import express from 'express';
@@ -54,6 +55,48 @@ export function createAppServer({ bstClient = new BstClient(), durations = {} } 
       res.json(data);
     } catch (err) {
       res.status(500).json({ error: 'Failed to load categories from BST engine.' });
+    }
+  });
+
+  // Pass-and-Play (single-device) round setup powered by the C BST engine
+  app.post('/api/quick-game', async (req, res) => {
+    try {
+      const { playerNames, category = 'All' } = req.body || {};
+      if (!Array.isArray(playerNames)) {
+        return res.status(400).json({ error: 'playerNames must be an array.' });
+      }
+      const cleaned = [];
+      const seen = new Set();
+      for (const raw of playerNames) {
+        const name = typeof raw === 'string' ? raw.trim().replace(/\s+/g, ' ').slice(0, 20) : '';
+        if (!name) continue;
+        const lower = name.toLowerCase();
+        if (seen.has(lower)) {
+          return res.status(400).json({ error: `Duplicate player name "${name}".` });
+        }
+        seen.add(lower);
+        cleaned.push(name);
+      }
+      if (cleaned.length < 3 || cleaned.length > 12) {
+        return res.status(400).json({ error: 'Add between 3 and 12 players to start.' });
+      }
+
+      const picked = await bstClient.selectRandomWord(category);
+      const imposterIdx = crypto.randomInt(0, cleaned.length);
+      const players = cleaned.map((name, idx) => ({
+        id: `local-${idx + 1}`,
+        name,
+        isImposter: idx === imposterIdx
+      }));
+
+      return res.json({
+        word: picked.word,
+        category: picked.category,
+        imposterId: players[imposterIdx].id,
+        players
+      });
+    } catch (err) {
+      return res.status(500).json({ error: err.message || 'Failed to start quick game.' });
     }
   });
 
