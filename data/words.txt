@@ -1,64 +1,120 @@
-50|Food|Pizza
-25|Animals|Elephant
-75|Places|Library
-12|Objects|Umbrella
-37|Food|Sushi
-62|Sports|Basketball
-87|Movies & Tech|Smartphone
-6|Animals|Penguin
-18|Places|Airport
-31|Objects|Telescope
-43|Food|Croissant
-56|Sports|Archery
-68|Movies & Tech|Algorithm
-81|Animals|Chameleon
-93|Places|Subway
-3|Objects|Compass
-9|Food|Avocado
-15|Sports|Surfing
+60|Food|Pizza
+30|Animals|Elephant
+90|Places|Library
+15|Objects|Umbrella
+45|Food|Sushi
+75|Sports|Basketball
+105|Movies & Tech|Smartphone
+8|Nature|Rainbow
+22|Professions|Doctor
+38|Clothing|Jacket
+52|Music|Guitar
+68|Vehicles|Subway
+82|Holidays|Halloween
+98|Nature|Waterfall
+112|Professions|Chef
+4|Clothing|Sneakers
+11|Music|Piano
+19|Vehicles|Bicycle
+26|Holidays|Birthday
+34|Animals|Penguin
+41|Places|Airport
+49|Objects|Telescope
+56|Food|Croissant
+64|Sports|Archery
+71|Movies & Tech|Algorithm
+79|Nature|Volcano
+86|Professions|Pilot
+94|Clothing|Sunglasses
+101|Music|Drums
+109|Vehicles|Helicopter
+116|Holidays|Fireworks
+2|Animals|Chameleon
+6|Places|Museum
+10|Objects|Compass
+13|Food|Avocado
+17|Sports|Surfing
 21|Movies & Tech|Satellite
-28|Animals|Octopus
-34|Places|Museum
-40|Objects|Lantern
-46|Food|Ramen
-53|Sports|Fencing
-59|Movies & Tech|Firewall
-65|Animals|Flamingo
-71|Places|Lighthouse
-78|Objects|Hourglass
-84|Food|Tacos
-90|Sports|Badminton
-96|Movies & Tech|Hologram
-1|Animals|Kangaroo
-4|Places|Volcano
-7|Objects|Backpack
-11|Food|Pancakes
-14|Sports|Kayaking
-17|Movies & Tech|Keyboard
-20|Animals|Hedgehog
-23|Places|Aquarium
-27|Objects|Microscope
-30|Food|Espresso
-33|Sports|Gymnastics
-36|Movies & Tech|Database
-39|Animals|Dolphin
-42|Places|Pyramid
-45|Objects|Scissors
-48|Food|Dumplings
-51|Sports|Triathlon
-54|Movies & Tech|Bluetooth
-57|Animals|Peacock
-60|Places|Observatory
-63|Objects|Thermos
-66|Food|Gelato
+24|Nature|Glacier
+28|Professions|Firefighter
+32|Clothing|Sweater
+36|Music|Violin
+40|Vehicles|Scooter
+43|Holidays|Carnival
+47|Animals|Octopus
+51|Places|Lighthouse
+54|Objects|Lantern
+58|Food|Ramen
+62|Sports|Fencing
+66|Movies & Tech|Firewall
+70|Nature|Desert
+73|Professions|Astronaut
+77|Clothing|Hoodie
+81|Music|Microphone
+84|Vehicles|Sailboat
+88|Holidays|Thanksgiving
+92|Animals|Flamingo
+96|Places|Aquarium
+100|Objects|Hourglass
+103|Food|Tacos
+107|Sports|Badminton
+111|Movies & Tech|Hologram
+114|Nature|Canyon
+118|Professions|Detective
+1|Clothing|Scarf
+3|Music|Trumpet
+5|Vehicles|Train
+7|Holidays|New Year
+9|Animals|Kangaroo
+12|Places|Bakery
+14|Objects|Microscope
+16|Food|Pancakes
+18|Sports|Kayaking
+20|Movies & Tech|Keyboard
+23|Nature|Island
+25|Professions|Teacher
+27|Clothing|Raincoat
+29|Music|Headphones
+31|Vehicles|Ambulance
+33|Holidays|Picnic
+35|Animals|Dolphin
+37|Places|Pyramid
+39|Objects|Scissors
+42|Food|Dumplings
+44|Sports|Gymnastics
+46|Movies & Tech|Database
+48|Nature|Forest
+50|Professions|Photographer
+53|Clothing|Watch
+55|Music|Saxophone
+57|Vehicles|Rocket
+59|Holidays|Camping
+61|Animals|Hedgehog
+63|Places|Observatory
+65|Objects|Thermos
+67|Food|Gelato
 69|Sports|Snowboarding
-72|Movies & Tech|Encryption
-74|Animals|Platypus
-77|Places|Greenhouse
-80|Objects|Metronome
-83|Food|Waffles
-86|Sports|Volleyball
-89|Movies & Tech|Compiler
-92|Animals|Raccoon
-95|Places|Waterfall
-98|Objects|Binoculars
+72|Movies & Tech|Bluetooth
+74|Nature|Tornado
+76|Professions|Architect
+78|Clothing|Boots
+80|Music|Concert
+83|Vehicles|Ferry
+85|Holidays|Graduation
+87|Animals|Peacock
+89|Places|Greenhouse
+91|Objects|Binoculars
+93|Food|Waffles
+95|Sports|Volleyball
+97|Movies & Tech|Compiler
+99|Nature|Coral Reef
+102|Professions|Baker
+104|Clothing|Gloves
+106|Music|Karaoke
+108|Vehicles|Motorcycle
+110|Holidays|Road Trip
+113|Animals|Raccoon
+115|Places|Stadium
+117|Objects|Flashlight
+119|Food|Popcorn
+120|Sports|Tennis

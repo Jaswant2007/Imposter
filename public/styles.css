@@ -678,6 +678,27 @@ html, body {
   border-color: rgba(255, 77, 109, 0.5);
 }
 
+.update-banner {
+  position: fixed;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(480px, calc(100% - 24px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #20274a;
+  border: 1px solid rgba(108, 99, 255, 0.55);
+  box-shadow: var(--shadow);
+  z-index: 55;
+  font-size: 0.9rem;
+  font-weight: 700;
+  animation: fadeSlideIn 180ms ease-out;
+}
+
 .loading-overlay {
   position: fixed;
   inset: 0;

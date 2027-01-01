@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="Imposter" />
   <title>Imposter — BST Word Game</title>
   <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="icon" href="/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -31,6 +31,11 @@
     </header>
 
     <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+    <div class="update-banner" id="updateBanner" hidden>
+      <span>New version ready</span>
+      <button type="button" class="btn btn-primary btn-sm" id="updateAppBtn">Update available</button>
+    </div>
 
     <div class="loading-overlay" id="loadingOverlay" hidden>
       <div class="spinner" aria-hidden="true"></div>

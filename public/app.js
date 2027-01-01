@@ -21,6 +21,8 @@ const el = {
   connText: document.getElementById('connText'),
   leaveBtn: document.getElementById('leaveBtn'),
   toastStack: document.getElementById('toastStack'),
+  updateBanner: document.getElementById('updateBanner'),
+  updateAppBtn: document.getElementById('updateAppBtn'),
   loadingOverlay: document.getElementById('loadingOverlay'),
   loadingText: document.getElementById('loadingText'),
 
@@ -551,8 +553,41 @@ async function bootstrap() {
   }
 }
 
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').catch(() => {});
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+
+  const promptUpdate = (worker) => {
+    if (!worker) return;
+    el.updateBanner.hidden = false;
+    el.updateAppBtn.onclick = () => {
+      el.updateAppBtn.disabled = true;
+      el.updateAppBtn.textContent = 'Updating...';
+      worker.postMessage({ type: 'SKIP_WAITING' });
+    };
+  };
+
+  navigator.serviceWorker.register('/sw.js').then((reg) => {
+    if (reg.waiting) {
+      promptUpdate(reg.waiting);
+    }
+    reg.addEventListener('updatefound', () => {
+      const newWorker = reg.installing;
+      if (!newWorker) return;
+      newWorker.addEventListener('statechange', () => {
+        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+          promptUpdate(newWorker);
+        }
+      });
+    });
+  }).catch(() => {});
 }
 
+registerServiceWorker();
 bootstrap();
