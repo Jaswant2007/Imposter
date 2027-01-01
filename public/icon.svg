@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0d1021"/>
+  <circle cx="256" cy="256" r="176" fill="#171c36" stroke="#6c63ff" stroke-width="18"/>
+  <circle cx="372" cy="140" r="34" fill="#ff4d6d"/>
+  <text x="256" y="310" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="220" fill="#f4f6ff">?</text>
+</svg>
