@@ -36,6 +36,10 @@
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
 
   <div class="app-shell">
+    <button type="button" class="prefs-fab" id="openPrefsBtn" aria-label="App Settings" title="Sound &amp; Theme Settings">
+      ⚙
+    </button>
+
     <header class="topbar" id="topbar" hidden>
       <div class="topbar-left">
         <img src="/icon.svg" alt="" class="brand-logo" aria-hidden="true" />
@@ -67,6 +71,66 @@
     <div class="loading-overlay" id="loadingOverlay" hidden>
       <div class="spinner" aria-hidden="true"></div>
       <p id="loadingText">Connecting...</p>
+    </div>
+
+    <!-- APP PREFERENCES MODAL (SOUND, VOLUME, THEME, HAPTICS) -->
+    <div class="prefs-backdrop" id="prefsModal" hidden>
+      <div class="prefs-sheet card" role="dialog" aria-modal="true" aria-labelledby="prefsTitle">
+        <div class="row-between" style="margin-bottom:14px">
+          <h2 class="section-title" id="prefsTitle">App Settings</h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="closePrefsBtn">Done</button>
+        </div>
+
+        <div class="settings-card">
+          <label class="setting-row toggle-row">
+            <div>
+              <div class="setting-title">Sound Effects</div>
+              <div class="muted-hint">Game audio &amp; chimes</div>
+            </div>
+            <input type="checkbox" class="toggle-input" id="prefSoundEnabled" checked />
+            <span class="toggle-pill" aria-hidden="true"></span>
+          </label>
+
+          <div class="setting-row volume-row">
+            <div class="row-between" style="width:100%">
+              <span class="setting-title">Volume</span>
+              <span class="count-pill" id="prefVolumeLabel">80%</span>
+            </div>
+            <input type="range" class="volume-slider" id="prefVolumeSlider" min="0" max="100" value="80" />
+          </div>
+
+          <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:8px">
+            <div class="setting-title">Theme</div>
+            <div class="theme-grid" id="prefThemeGrid">
+              <button type="button" class="theme-chip active" data-theme="indigo">
+                <span class="theme-swatch" style="background:linear-gradient(135deg,#6c63ff,#2ec4b6)"></span>
+                Indigo
+              </button>
+              <button type="button" class="theme-chip" data-theme="cyber">
+                <span class="theme-swatch" style="background:linear-gradient(135deg,#00f5d4,#f15bb5)"></span>
+                Cyber
+              </button>
+              <button type="button" class="theme-chip" data-theme="sunset">
+                <span class="theme-swatch" style="background:linear-gradient(135deg,#ffb703,#fb5607)"></span>
+                Sunset
+              </button>
+              <button type="button" class="theme-chip" data-theme="light">
+                <span class="theme-swatch" style="background:linear-gradient(135deg,#f6f1e7,#246a52)"></span>
+                Light
+              </button>
+            </div>
+          </div>
+
+          <label class="setting-row toggle-row">
+            <div>
+              <div class="setting-title">Haptic Vibration</div>
+              <div class="muted-hint">Tactile phone buzz</div>
+            </div>
+            <input type="checkbox" class="toggle-input" id="prefHaptics" checked />
+            <span class="toggle-pill" aria-hidden="true"></span>
+          </label>
+        </div>
+      </div>
     </div>
 
     <main class="main-content">
