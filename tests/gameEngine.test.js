@@ -47,6 +47,7 @@ describe('GameManager state machine and secrecy', () => {
 
     gm.setReady(code, p2.player.id, true);
     gm.setReady(code, p3.player.id, true);
+    gm.updateSettings(code, p1.player.id, { imposterGetsHint: false, imposterGetsCategory: false });
 
     // Non-host cannot start
     await assert.rejects(() => gm.startGame(code, p2.player.id), /Only the host/);
@@ -97,6 +98,7 @@ describe('GameManager state machine and secrecy', () => {
 
     gm.setReady(code, p2.player.id, true);
     gm.setReady(code, p3.player.id, true);
+    gm.updateSettings(code, p1.player.id, { imposterGetsHint: false, imposterGetsCategory: false });
     await gm.startGame(code, p1.player.id);
 
     // Wrong-phase action rejected

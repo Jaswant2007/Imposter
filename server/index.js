@@ -65,8 +65,8 @@ export function createAppServer({ bstClient = new BstClient(), durations = {} } 
         playerNames,
         category = 'All',
         imposterCount = 1,
-        imposterGetsHint = false,
-        imposterGetsCategory = false,
+        imposterGetsHint = true,
+        imposterGetsCategory = true,
         imposterSeesTeammates = true,
         recentWordKeys = [],
         lastImposterNames = []

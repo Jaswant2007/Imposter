@@ -184,8 +184,8 @@ export class GameManager {
       category: 'All',
       settings: {
         imposterCount: 1,
-        imposterGetsHint: false,
-        imposterGetsCategory: false,
+        imposterGetsHint: true,
+        imposterGetsCategory: true,
         imposterSeesTeammates: true
       },
       recentWordKeys: [],
