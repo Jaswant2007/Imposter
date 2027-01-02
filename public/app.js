@@ -15,7 +15,16 @@ const state = {
   quick: {
     players: [],
     round: null,
-    peekIndex: 0
+    peekIndex: 0,
+    turnIndex: 0,
+    recentWordKeys: [],
+    lastImposterNames: [],
+    settings: {
+      imposterCount: 1,
+      imposterGetsHint: false,
+      imposterGetsCategory: false,
+      imposterSeesTeammates: true
+    }
   }
 };
 
@@ -53,6 +62,13 @@ const el = {
   quickEmptyHint: document.getElementById('quickEmptyHint'),
   quickCategorySelect: document.getElementById('quickCategorySelect'),
   quickStartBtn: document.getElementById('quickStartBtn'),
+  quickImposterMaxHint: document.getElementById('quickImposterMaxHint'),
+  quickImpMinus: document.getElementById('quickImpMinus'),
+  quickImpPlus: document.getElementById('quickImpPlus'),
+  quickImpCount: document.getElementById('quickImpCount'),
+  quickSettingHint: document.getElementById('quickSettingHint'),
+  quickSettingCat: document.getElementById('quickSettingCat'),
+  quickSettingTeam: document.getElementById('quickSettingTeam'),
 
   quickPeekProgressText: document.getElementById('quickPeekProgressText'),
   quickPeekPlayerName: document.getElementById('quickPeekPlayerName'),
@@ -64,6 +80,10 @@ const el = {
   quickCancelBtn: document.getElementById('quickCancelBtn'),
 
   quickDiscussCategory: document.getElementById('quickDiscussCategory'),
+  quickTurnStatusLabel: document.getElementById('quickTurnStatusLabel'),
+  quickTurnActiveName: document.getElementById('quickTurnActiveName'),
+  quickTurnCircle: document.getElementById('quickTurnCircle'),
+  quickNextSpeakerBtn: document.getElementById('quickNextSpeakerBtn'),
   quickRevealBox: document.getElementById('quickRevealBox'),
   quickResultImposter: document.getElementById('quickResultImposter'),
   quickResultWord: document.getElementById('quickResultWord'),
@@ -85,6 +105,14 @@ const el = {
   readyToggleBtn: document.getElementById('readyToggleBtn'),
   startGameBtn: document.getElementById('startGameBtn'),
   lobbyHelperText: document.getElementById('lobbyHelperText'),
+  lobbySettingsReadonly: document.getElementById('lobbySettingsReadonly'),
+  lobbyImposterMaxHint: document.getElementById('lobbyImposterMaxHint'),
+  lobbyImpMinus: document.getElementById('lobbyImpMinus'),
+  lobbyImpPlus: document.getElementById('lobbyImpPlus'),
+  lobbyImpCount: document.getElementById('lobbyImpCount'),
+  lobbySettingHint: document.getElementById('lobbySettingHint'),
+  lobbySettingCat: document.getElementById('lobbySettingCat'),
+  lobbySettingTeam: document.getElementById('lobbySettingTeam'),
 
   revealTimer: document.getElementById('revealTimer'),
   revealProgress: document.getElementById('revealProgress'),
@@ -99,6 +127,7 @@ const el = {
   turnBanner: document.getElementById('turnBanner'),
   turnLabel: document.getElementById('turnLabel'),
   turnPlayerName: document.getElementById('turnPlayerName'),
+  onlineTurnCircle: document.getElementById('onlineTurnCircle'),
   clueInputCard: document.getElementById('clueInputCard'),
   clueInput: document.getElementById('clueInput'),
   submitClueBtn: document.getElementById('submitClueBtn'),
@@ -188,6 +217,190 @@ function setHomeMode(mode) {
 el.tabQuickPlay.addEventListener('click', () => setHomeMode('quick'));
 el.tabOnlineRoom.addEventListener('click', () => setHomeMode('online'));
 
+function maxImpostersFor(count) {
+  return Math.max(1, Math.min(3, Math.floor((Math.max(3, count) - 1) / 2)));
+}
+
+function renderTurnCircle(svgEl, orderedPlayers, activeIndex) {
+  if (!svgEl || !orderedPlayers.length) return;
+  const cx = 160;
+  const cy = 160;
+  const radius = 104;
+  const n = orderedPlayers.length;
+
+  const ns = 'http://www.w3.org/2000/svg';
+  svgEl.innerHTML = '';
+
+  const defs = document.createElementNS(ns, 'defs');
+  const marker = document.createElementNS(ns, 'marker');
+  marker.setAttribute('id', `${svgEl.id}-arrow`);
+  marker.setAttribute('viewBox', '0 0 10 10');
+  marker.setAttribute('refX', '7');
+  marker.setAttribute('refY', '5');
+  marker.setAttribute('markerWidth', '5');
+  marker.setAttribute('markerHeight', '5');
+  marker.setAttribute('orient', 'auto-start-reverse');
+  const arrowPath = document.createElementNS(ns, 'path');
+  arrowPath.setAttribute('d', 'M 0 1 L 8 5 L 0 9 z');
+  arrowPath.setAttribute('fill', 'rgba(154, 164, 199, 0.7)');
+  marker.appendChild(arrowPath);
+  defs.appendChild(marker);
+  svgEl.appendChild(defs);
+
+  // Outer guide ring
+  const ring = document.createElementNS(ns, 'circle');
+  ring.setAttribute('cx', cx);
+  ring.setAttribute('cy', cy);
+  ring.setAttribute('r', radius);
+  ring.setAttribute('fill', 'none');
+  ring.setAttribute('stroke', 'rgba(255,255,255,0.08)');
+  ring.setAttribute('stroke-width', '2');
+  ring.setAttribute('stroke-dasharray', '5 5');
+  svgEl.appendChild(ring);
+
+  const coords = orderedPlayers.map((p, i) => {
+    const angle = (-Math.PI / 2) + (i * 2 * Math.PI) / n;
+    return {
+      ...p,
+      x: cx + radius * Math.cos(angle),
+      y: cy + radius * Math.sin(angle)
+    };
+  });
+
+  // Directional connectors from Start -> Pass -> Finish
+  for (let i = 0; i < n - 1; i++) {
+    const a = coords[i];
+    const b = coords[i + 1];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const pad = 26;
+    const x1 = a.x + (dx / dist) * pad;
+    const y1 = a.y + (dy / dist) * pad;
+    const x2 = b.x - (dx / dist) * pad;
+    const y2 = b.y - (dy / dist) * pad;
+
+    const line = document.createElementNS(ns, 'line');
+    line.setAttribute('x1', x1);
+    line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2);
+    line.setAttribute('y2', y2);
+    line.setAttribute('stroke', i < activeIndex ? '#2ec4b6' : 'rgba(154,164,199,0.5)');
+    line.setAttribute('stroke-width', '2.5');
+    line.setAttribute('marker-end', `url(#${svgEl.id}-arrow)`);
+    svgEl.appendChild(line);
+  }
+
+  // Center label
+  const centerTop = document.createElementNS(ns, 'text');
+  centerTop.setAttribute('x', cx);
+  centerTop.setAttribute('y', cy - 4);
+  centerTop.setAttribute('text-anchor', 'middle');
+  centerTop.setAttribute('fill', '#9aa4c7');
+  centerTop.setAttribute('font-size', '11');
+  centerTop.setAttribute('font-weight', '700');
+  centerTop.textContent = activeIndex >= n ? 'ALL DONE' : `TURN ${Math.min(activeIndex + 1, n)} OF ${n}`;
+  svgEl.appendChild(centerTop);
+
+  const centerSub = document.createElementNS(ns, 'text');
+  centerSub.setAttribute('x', cx);
+  centerSub.setAttribute('y', cy + 14);
+  centerSub.setAttribute('text-anchor', 'middle');
+  centerSub.setAttribute('fill', '#f4f6ff');
+  centerSub.setAttribute('font-size', '13');
+  centerSub.setAttribute('font-weight', '800');
+  centerSub.textContent = activeIndex >= n ? 'Ready to Vote' : orderedPlayers[activeIndex]?.name || '';
+  svgEl.appendChild(centerSub);
+
+  // Player nodes
+  coords.forEach((p, idx) => {
+    const isDone = idx < activeIndex;
+    const isActive = idx === activeIndex;
+    const g = document.createElementNS(ns, 'g');
+
+    if (isActive) {
+      const pulse = document.createElementNS(ns, 'circle');
+      pulse.setAttribute('cx', p.x);
+      pulse.setAttribute('cy', p.y);
+      pulse.setAttribute('r', '26');
+      pulse.setAttribute('fill', 'none');
+      pulse.setAttribute('stroke', '#2ec4b6');
+      pulse.setAttribute('class', 'circle-node-active');
+      g.appendChild(pulse);
+    }
+
+    const circle = document.createElementNS(ns, 'circle');
+    circle.setAttribute('cx', p.x);
+    circle.setAttribute('cy', p.y);
+    circle.setAttribute('r', '21');
+    circle.setAttribute('fill', isActive ? '#2ec4b6' : (isDone ? '#1f4e52' : '#1f2648'));
+    circle.setAttribute('stroke', isActive ? '#ffffff' : (isDone ? '#2ec4b6' : '#6c63ff'));
+    circle.setAttribute('stroke-width', '2');
+    g.appendChild(circle);
+
+    const num = document.createElementNS(ns, 'text');
+    num.setAttribute('x', p.x);
+    num.setAttribute('y', p.y + 4);
+    num.setAttribute('text-anchor', 'middle');
+    num.setAttribute('fill', isActive ? '#0b0e1d' : '#f4f6ff');
+    num.setAttribute('font-size', '12');
+    num.setAttribute('font-weight', '800');
+    num.textContent = isDone ? '✓' : String(idx + 1);
+    g.appendChild(num);
+
+    const label = document.createElementNS(ns, 'text');
+    label.setAttribute('x', p.x);
+    label.setAttribute('y', p.y + 34);
+    label.setAttribute('text-anchor', 'middle');
+    label.setAttribute('fill', isActive ? '#2ec4b6' : '#f4f6ff');
+    label.setAttribute('font-size', '11');
+    label.setAttribute('font-weight', '700');
+    const shortName = p.name.length > 9 ? `${p.name.slice(0, 8)}…` : p.name;
+    label.textContent = idx === 0 ? `▶ ${shortName}` : (idx === n - 1 ? `${shortName} 🏁` : shortName);
+    g.appendChild(label);
+
+    svgEl.appendChild(g);
+  });
+}
+
+function updateQuickSettingsUI() {
+  const maxImp = maxImpostersFor(state.quick.players.length);
+  if (state.quick.settings.imposterCount > maxImp) {
+    state.quick.settings.imposterCount = maxImp;
+  }
+  const c = state.quick.settings.imposterCount;
+  el.quickImpCount.textContent = String(c);
+  el.quickImposterMaxHint.textContent = `${c} imposter${c > 1 ? 's' : ''} (max ${maxImp} for ${Math.max(3, state.quick.players.length)} players)`;
+  el.quickImpMinus.disabled = c <= 1;
+  el.quickImpPlus.disabled = c >= maxImp;
+  el.quickSettingHint.checked = state.quick.settings.imposterGetsHint;
+  el.quickSettingCat.checked = state.quick.settings.imposterGetsCategory;
+  el.quickSettingTeam.checked = state.quick.settings.imposterSeesTeammates;
+}
+
+el.quickImpMinus.addEventListener('click', () => {
+  if (state.quick.settings.imposterCount > 1) {
+    state.quick.settings.imposterCount--;
+    updateQuickSettingsUI();
+  }
+});
+el.quickImpPlus.addEventListener('click', () => {
+  const maxImp = maxImpostersFor(state.quick.players.length);
+  if (state.quick.settings.imposterCount < maxImp) {
+    state.quick.settings.imposterCount++;
+    updateQuickSettingsUI();
+  }
+});
+el.quickSettingHint.addEventListener('change', () => {
+  state.quick.settings.imposterGetsHint = el.quickSettingHint.checked;
+});
+el.quickSettingCat.addEventListener('change', () => {
+  state.quick.settings.imposterGetsCategory = el.quickSettingCat.checked;
+});
+el.quickSettingTeam.addEventListener('change', () => {
+  state.quick.settings.imposterSeesTeammates = el.quickSettingTeam.checked;
+});
+
 // --- Pass & Play (Quick Local Game) ---
 function renderQuickPlayers() {
   const list = state.quick.players;
@@ -197,6 +410,7 @@ function renderQuickPlayers() {
   el.quickStartBtn.textContent = list.length < 3
     ? `Start Game (Need ${3 - list.length} More)`
     : `Start Game (${list.length} Players)`;
+  updateQuickSettingsUI();
 
   el.quickPlayerList.innerHTML = '';
   list.forEach((name, idx) => {
@@ -253,11 +467,23 @@ async function startQuickGame() {
       method: 'POST',
       body: JSON.stringify({
         playerNames: state.quick.players,
-        category: el.quickCategorySelect.value
+        category: el.quickCategorySelect.value,
+        imposterCount: state.quick.settings.imposterCount,
+        imposterGetsHint: state.quick.settings.imposterGetsHint,
+        imposterGetsCategory: state.quick.settings.imposterGetsCategory,
+        imposterSeesTeammates: state.quick.settings.imposterSeesTeammates,
+        recentWordKeys: state.quick.recentWordKeys,
+        lastImposterNames: state.quick.lastImposterNames
       })
     });
+    if (data.wordKey) {
+      state.quick.recentWordKeys.push(data.wordKey);
+      if (state.quick.recentWordKeys.length > 40) state.quick.recentWordKeys.shift();
+    }
+    state.quick.lastImposterNames = data.imposterNames || [];
     state.quick.round = data;
     state.quick.peekIndex = 0;
+    state.quick.turnIndex = 0;
     renderQuickPeek();
     showScreen('QUICK_PEEK');
   } catch (err) {
@@ -278,7 +504,14 @@ function renderQuickPeek() {
   if (player.isImposter) {
     el.quickRoleTag.textContent = 'IMPOSTER';
     el.quickWordDisplay.textContent = 'BLUFF!';
-    el.quickSubDisplay.textContent = 'You do not know the secret word. Blend in!';
+    const parts = [];
+    if (round.hint) parts.push(`Hint: ${round.hint}`);
+    if (round.imposterGetsCategory) parts.push(`Category: ${round.category}`);
+    if (round.imposterSeesTeammates) {
+      const mates = round.players.filter((p) => p.isImposter && p.id !== player.id).map((p) => p.name);
+      if (mates.length) parts.push(`Teammate(s): ${mates.join(', ')}`);
+    }
+    el.quickSubDisplay.textContent = parts.length ? parts.join(' • ') : 'You do not know the secret word. Blend in!';
   } else {
     el.quickRoleTag.textContent = 'CREWMATE';
     el.quickWordDisplay.textContent = round.word;
@@ -287,7 +520,24 @@ function renderQuickPeek() {
 
   el.quickNextPlayerBtn.textContent = idx + 1 < round.players.length
     ? 'I Peeked — Next Player'
-    : 'Everyone Peeked — Start Discussion';
+    : 'Everyone Peeked — Show Turn Circle';
+}
+
+function renderQuickDiscussCircle() {
+  const round = state.quick.round;
+  if (!round) return;
+  const ordered = round.turnOrder.map((id) => round.players.find((p) => p.id === id)).filter(Boolean);
+  const idx = state.quick.turnIndex;
+  const done = idx >= ordered.length;
+  el.quickTurnStatusLabel.textContent = done
+    ? 'CIRCLE COMPLETE'
+    : (idx === 0 ? 'START WITH' : (idx === ordered.length - 1 ? 'FINAL SPEAKER' : 'PASS TO'));
+  el.quickTurnActiveName.textContent = done ? 'Vote & Reveal!' : ordered[idx].name;
+  el.quickNextSpeakerBtn.disabled = done;
+  el.quickNextSpeakerBtn.textContent = done
+    ? 'All Players Spoke ✓'
+    : (idx === ordered.length - 1 ? 'Finish Circle ✓' : 'Next Speaker →');
+  renderTurnCircle(el.quickTurnCircle, ordered, idx);
 }
 
 el.quickStartBtn.addEventListener('click', startQuickGame);
@@ -303,7 +553,18 @@ el.quickNextPlayerBtn.addEventListener('click', () => {
     el.quickRevealBox.classList.remove('visible');
     el.quickRevealAnswerBtn.hidden = false;
     el.quickPlayAgainBtn.hidden = true;
+    state.quick.turnIndex = 0;
+    renderQuickDiscussCircle();
     showScreen('QUICK_DISCUSS');
+  }
+});
+
+el.quickNextSpeakerBtn.addEventListener('click', () => {
+  const round = state.quick.round;
+  if (!round) return;
+  if (state.quick.turnIndex < round.turnOrder.length) {
+    state.quick.turnIndex++;
+    renderQuickDiscussCircle();
   }
 });
 
@@ -313,8 +574,8 @@ el.quickEditPlayersBtn.addEventListener('click', () => showScreen('HOME'));
 el.quickRevealAnswerBtn.addEventListener('click', () => {
   const round = state.quick.round;
   if (!round) return;
-  const imposter = round.players.find((p) => p.isImposter);
-  el.quickResultImposter.textContent = imposter ? imposter.name : '---';
+  const imposters = round.players.filter((p) => p.isImposter).map((p) => p.name);
+  el.quickResultImposter.textContent = imposters.join(', ') || '---';
   el.quickResultWord.textContent = round.word;
   el.quickRevealBox.hidden = false;
   requestAnimationFrame(() => el.quickRevealBox.classList.add('visible'));
@@ -490,6 +751,27 @@ function renderLobby(room, me) {
     el.readyToggleBtn.className = `btn btn-block ${isReady ? 'btn-secondary' : 'btn-primary'}`;
     el.lobbyHelperText.textContent = 'Waiting for host to start the round.';
   }
+
+  // Sync lobby settings UI
+  const s = room.settings || {
+    imposterCount: 1,
+    imposterGetsHint: false,
+    imposterGetsCategory: false,
+    imposterSeesTeammates: true
+  };
+  const maxImp = maxImpostersFor(room.players.length);
+  const shownImp = Math.min(s.imposterCount, maxImp);
+  el.lobbySettingsReadonly.hidden = isHost;
+  el.lobbyImpCount.textContent = String(shownImp);
+  el.lobbyImposterMaxHint.textContent = `${shownImp} imposter${shownImp > 1 ? 's' : ''} (max ${maxImp})`;
+  el.lobbyImpMinus.disabled = !isHost || shownImp <= 1;
+  el.lobbyImpPlus.disabled = !isHost || shownImp >= maxImp;
+  el.lobbySettingHint.checked = Boolean(s.imposterGetsHint);
+  el.lobbySettingCat.checked = Boolean(s.imposterGetsCategory);
+  el.lobbySettingTeam.checked = Boolean(s.imposterSeesTeammates);
+  el.lobbySettingHint.disabled = !isHost;
+  el.lobbySettingCat.disabled = !isHost;
+  el.lobbySettingTeam.disabled = !isHost;
 }
 
 function renderReveal(room, me) {
@@ -499,7 +781,11 @@ function renderReveal(room, me) {
   if (me.role === 'IMPOSTER') {
     el.revealRoleTag.textContent = 'IMPOSTER';
     el.revealWordDisplay.textContent = 'BLUFF!';
-    el.revealSubDisplay.textContent = 'You do not know the secret word. Blend in!';
+    const parts = [];
+    if (me.wordHint) parts.push(`Hint: ${me.wordHint}`);
+    if (me.wordCategory) parts.push(`Category: ${me.wordCategory}`);
+    if (me.teammates && me.teammates.length) parts.push(`Teammate(s): ${me.teammates.join(', ')}`);
+    el.revealSubDisplay.textContent = parts.length ? parts.join(' • ') : 'You do not know the secret word. Blend in!';
   } else {
     el.revealRoleTag.textContent = 'CREWMATE';
     el.revealWordDisplay.textContent = me.word || '---';
@@ -508,7 +794,7 @@ function renderReveal(room, me) {
 }
 
 function renderPlay(room, me) {
-  const play = room.play || { clues: [] };
+  const play = room.play || { clues: [], turnOrder: [], currentTurnIndex: 0 };
   const currentPlayer = room.players.find((p) => p.id === play.currentTurnPlayerId);
   const isMyTurn = play.currentTurnPlayerId === me.playerId;
 
@@ -516,6 +802,11 @@ function renderPlay(room, me) {
   el.turnLabel.textContent = isMyTurn ? 'YOUR TURN!' : 'CURRENT TURN';
   el.turnPlayerName.textContent = currentPlayer ? currentPlayer.name : '---';
   el.clueInputCard.hidden = !isMyTurn;
+
+  const ordered = (play.turnOrder || [])
+    .map((id) => room.players.find((p) => p.id === id))
+    .filter(Boolean);
+  renderTurnCircle(el.onlineTurnCircle, ordered, play.currentTurnIndex || 0);
 
   el.clueList.innerHTML = '';
   if (!play.clues.length) {
@@ -698,6 +989,25 @@ el.copyCodeBtn.addEventListener('click', async () => {
 
 el.categorySelect.addEventListener('change', () => {
   emitAction('lobby:category', { category: el.categorySelect.value });
+});
+
+el.lobbyImpMinus.addEventListener('click', () => {
+  const cur = state.room?.settings?.imposterCount || 1;
+  if (cur > 1) emitAction('lobby:settings', { imposterCount: cur - 1 });
+});
+el.lobbyImpPlus.addEventListener('click', () => {
+  const cur = state.room?.settings?.imposterCount || 1;
+  const maxImp = maxImpostersFor(state.room?.players?.length || 3);
+  if (cur < maxImp) emitAction('lobby:settings', { imposterCount: cur + 1 });
+});
+el.lobbySettingHint.addEventListener('change', () => {
+  emitAction('lobby:settings', { imposterGetsHint: el.lobbySettingHint.checked });
+});
+el.lobbySettingCat.addEventListener('change', () => {
+  emitAction('lobby:settings', { imposterGetsCategory: el.lobbySettingCat.checked });
+});
+el.lobbySettingTeam.addEventListener('change', () => {
+  emitAction('lobby:settings', { imposterSeesTeammates: el.lobbySettingTeam.checked });
 });
 
 el.readyToggleBtn.addEventListener('click', () => {
