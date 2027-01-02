@@ -182,6 +182,7 @@ const el = {
   quickFlipBack: document.getElementById('quickFlipBack'),
   quickDecryptBtn: document.getElementById('quickDecryptBtn'),
   quickRoleTag: document.getElementById('quickRoleTag'),
+  quickWordImage: document.getElementById('quickWordImage'),
   quickWordDisplay: document.getElementById('quickWordDisplay'),
   quickHintLine: document.getElementById('quickHintLine'),
   quickCatLine: document.getElementById('quickCatLine'),
@@ -250,6 +251,7 @@ const el = {
   onlineDecryptBtn: document.getElementById('onlineDecryptBtn'),
   revealFlipBack: document.getElementById('revealFlipBack'),
   revealRoleTag: document.getElementById('revealRoleTag'),
+  revealWordImage: document.getElementById('revealWordImage'),
   revealWordDisplay: document.getElementById('revealWordDisplay'),
   revealHintLine: document.getElementById('revealHintLine'),
   revealCatLine: document.getElementById('revealCatLine'),
@@ -513,7 +515,7 @@ function renderTurnCircle(svgEl, orderedPlayers, activeIndex, onNodeClick = null
 }
 
 function populateRoleCard({
-  backEl, roleTagEl, wordEl, hintEl, catEl, teammateEl, subEl,
+  backEl, roleTagEl, imgEl, wordEl, hintEl, catEl, teammateEl, subEl,
   isImposter, word, hint, category, teammates
 }) {
   backEl.classList.toggle('is-imposter', isImposter);
@@ -523,6 +525,10 @@ function populateRoleCard({
   subEl.hidden = true;
 
   if (isImposter) {
+    if (imgEl) {
+      imgEl.hidden = true;
+      imgEl.removeAttribute('src');
+    }
     roleTagEl.textContent = 'IMPOSTER';
     wordEl.textContent = 'You are Imposter!';
     if (hint) {
@@ -550,6 +556,13 @@ function populateRoleCard({
   } else {
     roleTagEl.textContent = 'CREWMATE';
     wordEl.textContent = word || '---';
+    if (imgEl && word) {
+      imgEl.src = `/api/word-image/${encodeURIComponent(word)}`;
+      imgEl.alt = word;
+      imgEl.hidden = false;
+    } else if (imgEl) {
+      imgEl.hidden = true;
+    }
     if (category) {
       catEl.innerHTML = '';
       const b = document.createElement('strong');
@@ -748,6 +761,7 @@ function openQuickPlayerCard(idx) {
   populateRoleCard({
     backEl: el.quickFlipBack,
     roleTagEl: el.quickRoleTag,
+    imgEl: el.quickWordImage,
     wordEl: el.quickWordDisplay,
     hintEl: el.quickHintLine,
     catEl: el.quickCatLine,
@@ -1085,6 +1099,7 @@ function renderReveal(room, me) {
   populateRoleCard({
     backEl: el.revealFlipBack,
     roleTagEl: el.revealRoleTag,
+    imgEl: el.revealWordImage,
     wordEl: el.revealWordDisplay,
     hintEl: el.revealHintLine,
     catEl: el.revealCatLine,
