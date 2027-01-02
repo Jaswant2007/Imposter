@@ -29,7 +29,7 @@
         <img src="/icon.svg" alt="Imposter Spy Mask Logo" class="splash-logo-img" />
       </div>
       <h1 class="splash-title">IMPOSTER</h1>
-      <p class="splash-sub">One word. One liar. Outsmart the room.</p>
+      <p class="splash-sub">Bluff sharp. Spot fast.</p>
     </div>
   </div>
 
@@ -68,7 +68,7 @@
       <section class="screen" id="screenHome">
         <div class="hero">
           <h1 class="display-title">IMPOSTER</h1>
-          <p class="subtitle">Add your crew, pick a category, and jump right in.<br/>One secret word. One or more bluffers. Outsmart the room.</p>
+          <p class="subtitle">Pick a vibe. Spot the bluffer.</p>
         </div>
 
         <div class="mode-tabs" role="tablist" aria-label="Game Mode">
@@ -101,7 +101,7 @@
 
             <ul class="chip-grid" id="quickPlayerList"></ul>
             <p class="muted-hint" id="quickEmptyHint" style="margin-top:10px">
-              Drop at least 3 names to kick off the fun!
+              Add 3+ players to begin.
             </p>
           </div>
 
@@ -150,7 +150,7 @@
               <button type="button" class="btn btn-secondary" id="joinRoomBtn">Join</button>
             </div>
             <p class="muted-hint" style="margin-top:10px">
-              Both phones must open the same website URL to join the same room.
+              Share this URL to join.
             </p>
           </div>
         </div>
@@ -167,7 +167,7 @@
           <div class="setting-row">
             <div>
               <div class="setting-title">Imposters</div>
-              <div class="muted-hint">Choose how many bluffers</div>
+              <div class="muted-hint">Bluffer count</div>
             </div>
             <div class="stepper">
               <button type="button" class="stepper-btn" id="quickImpMinus" aria-label="Decrease imposters">−</button>
@@ -178,8 +178,8 @@
 
           <label class="setting-row toggle-row">
             <div>
-              <div class="setting-title">Imposter gets hint</div>
-              <div class="muted-hint">Short clue to help blend in</div>
+              <div class="setting-title">Imposter Hint</div>
+              <div class="muted-hint">Subtle clue</div>
             </div>
             <input type="checkbox" class="toggle-input" id="quickSettingHint" checked />
             <span class="toggle-pill" aria-hidden="true"></span>
@@ -187,8 +187,8 @@
 
           <label class="setting-row toggle-row">
             <div>
-              <div class="setting-title">Imposter gets category</div>
-              <div class="muted-hint">Shows topic without the word</div>
+              <div class="setting-title">Show Category</div>
+              <div class="muted-hint">Topic only</div>
             </div>
             <input type="checkbox" class="toggle-input" id="quickSettingCat" checked />
             <span class="toggle-pill" aria-hidden="true"></span>
@@ -196,8 +196,8 @@
 
           <label class="setting-row toggle-row">
             <div>
-              <div class="setting-title">Imposter sees teammates</div>
-              <div class="muted-hint">Reveal fellow bluffers</div>
+              <div class="setting-title">Show Allies</div>
+              <div class="muted-hint">Reveal teammates</div>
             </div>
             <input type="checkbox" class="toggle-input" id="quickSettingTeam" checked />
             <span class="toggle-pill" aria-hidden="true"></span>
@@ -205,8 +205,8 @@
 
           <label class="setting-row toggle-row">
             <div>
-              <div class="setting-title">Shuffle speaker order</div>
-              <div class="muted-hint">Randomize who starts the circle</div>
+              <div class="setting-title">Shuffle Order</div>
+              <div class="muted-hint">Random start</div>
             </div>
             <input type="checkbox" class="toggle-input" id="quickSettingShuffle" checked />
             <span class="toggle-pill" aria-hidden="true"></span>
@@ -231,19 +231,19 @@
         </div>
 
         <div class="card">
-          <h2 class="section-title" style="margin-bottom:6px">Tap Your Name</h2>
+          <h2 class="section-title" style="margin-bottom:4px">Select Your Name</h2>
           <p class="muted-hint" style="margin-bottom:14px">
-            Each player taps their own name privately to decrypt their secret card.
+            Tap your name privately.
           </p>
           <ul class="roster-grid" id="quickRosterList"></ul>
         </div>
 
         <div class="sticky-actions">
           <button type="button" class="btn btn-primary btn-lg btn-block" id="quickProceedCircleBtn" hidden>
-            Everyone Ready — Open Turn Circle →
+            Start Turn Circle →
           </button>
           <button type="button" class="btn btn-ghost btn-block" id="quickRosterBackBtn">
-            ← Back to Settings
+            ← Settings
           </button>
         </div>
       </section>
@@ -271,16 +271,16 @@
             <div class="scanner-beam" aria-hidden="true"></div>
             <div class="card-emblem">◈</div>
             <div class="flip-title">TAP TO DECRYPT</div>
-            <div class="flip-sub">Eyes only — make sure nobody is peeking</div>
+            <div class="flip-sub">Eyes only.</div>
           </button>
         </div>
 
         <div class="sticky-actions">
           <button type="button" class="btn btn-primary btn-lg btn-block" id="quickGotItBtn" disabled>
-            Got It — Lock Card ✓
+            Lock Card ✓
           </button>
           <button type="button" class="btn btn-ghost btn-block" id="quickBackToRosterBtn">
-            ← Back to Roster
+            ← Roster
           </button>
         </div>
       </section>
@@ -298,7 +298,7 @@
           </div>
           <svg class="turn-circle-svg" id="quickTurnCircle" viewBox="0 0 320 320" aria-label="Directed player turn circle"></svg>
           <p class="muted-hint" style="margin-top:8px;text-align:center">
-            Tap any player node to highlight them as they speak.
+            Tap a player as they speak.
           </p>
         </div>
 
@@ -336,8 +336,46 @@
         </div>
 
         <div class="sticky-actions" id="goatedActions" hidden>
+          <button type="button" class="btn btn-primary btn-lg btn-block" id="quickToVerdictBtn">
+            Decide Winner →
+          </button>
+        </div>
+      </section>
+
+      <!-- PASS & PLAY STEP 7: DID IMPOSTER FIND THE WORD? -->
+      <section class="screen" id="screenQuickVerdict" hidden>
+        <div class="phase-header">
+          <span class="phase-pill">FINAL CALL</span>
+        </div>
+
+        <div class="card verdict-card">
+          <div class="verdict-emoji" aria-hidden="true">🤔</div>
+          <h2 class="result-title">Did Imposters Guess the Word?</h2>
+          <p class="result-reason">One last shot to steal the win.</p>
+        </div>
+
+        <div class="sticky-actions">
+          <button type="button" class="btn btn-danger btn-lg btn-block" id="quickVerdictYesBtn">
+            Yes — Imposter Guessed It
+          </button>
+          <button type="button" class="btn btn-primary btn-lg btn-block" id="quickVerdictNoBtn">
+            No — Crewmates Win
+          </button>
+        </div>
+      </section>
+
+      <!-- PASS & PLAY STEP 8: CELEBRATION SCREEN -->
+      <section class="screen" id="screenQuickCelebrate" hidden>
+        <div class="card celebrate-hero" id="celebrateCard">
+          <div class="celebrate-trophy" id="celebrateTrophy" aria-hidden="true">🏆</div>
+          <div class="phase-pill" id="celebrateBadge">VICTORY</div>
+          <h2 class="celebrate-title" id="celebrateTitle">Crewmates Win!</h2>
+          <p class="celebrate-sub" id="celebrateSub">Clean sweep. Bluffers shut down.</p>
+        </div>
+
+        <div class="sticky-actions">
           <button type="button" class="btn btn-primary btn-lg btn-block" id="quickPlayAgainBtn">
-            Play Another Round
+            Play Again
           </button>
           <button type="button" class="btn btn-ghost btn-block" id="quickEditPlayersBtn">
             Edit Players
@@ -433,7 +471,7 @@
             <div class="scanner-beam" aria-hidden="true"></div>
             <div class="card-emblem">◈</div>
             <div class="flip-title">TAP TO DECRYPT</div>
-            <div class="flip-sub">Eyes only — make sure nobody is peeking</div>
+            <div class="flip-sub">Eyes only.</div>
           </button>
         </div>
 
@@ -495,7 +533,7 @@
             <span class="count-pill" id="votedCountBadge">0 / 0</span>
           </div>
           <p class="muted-hint" style="margin-top:6px" id="votingInstruction">
-            Tap a player you suspect, then confirm your vote.
+            Pick a suspect, then confirm.
           </p>
         </div>
 
@@ -536,7 +574,7 @@
           <button type="button" class="btn btn-primary btn-block" id="playAgainBtn" hidden>
             Play Again
           </button>
-          <p class="helper-text" id="resultWaitText" hidden>Waiting for host to start next round...</p>
+          <p class="helper-text" id="resultWaitText" hidden>Waiting for host...</p>
         </div>
       </section>
     </main>
