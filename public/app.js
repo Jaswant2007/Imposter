@@ -1,4 +1,31 @@
 const TOKEN_KEY = 'imposter_session_token';
+const PREFS_KEY = 'bluffr_prefs_v1';
+
+const defaultPrefs = {
+  soundEnabled: true,
+  volume: 80,
+  theme: 'indigo',
+  haptics: true
+};
+
+function loadPrefs() {
+  try {
+    return { ...defaultPrefs, ...(JSON.parse(localStorage.getItem(PREFS_KEY)) || {}) };
+  } catch {
+    return { ...defaultPrefs };
+  }
+}
+
+const prefs = loadPrefs();
+function savePrefs() {
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch {}
+}
+
+function vibrate(ms = 14) {
+  if (prefs.haptics && navigator.vibrate) {
+    navigator.vibrate(ms);
+  }
+}
 
 const GOATED_ROASTS = [
   'Master bluffer.',
@@ -20,15 +47,17 @@ const sfx = (() => {
     return ctx;
   }
   function tone(freq, dur, type = 'sine', gainVal = 0.08, delay = 0) {
+    if (!prefs.soundEnabled || prefs.volume <= 0) return;
     const c = getCtx();
     if (!c) return;
+    const scaledGain = Math.max(0.0005, gainVal * (prefs.volume / 100));
     const now = c.currentTime + delay;
     const osc = c.createOscillator();
     const g = c.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
     g.gain.setValueAtTime(0.001, now);
-    g.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(scaledGain, now + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
     osc.connect(g);
     g.connect(c.destination);
@@ -93,6 +122,15 @@ const el = {
   updateAppBtn: document.getElementById('updateAppBtn'),
   loadingOverlay: document.getElementById('loadingOverlay'),
   loadingText: document.getElementById('loadingText'),
+
+  openPrefsBtn: document.getElementById('openPrefsBtn'),
+  prefsModal: document.getElementById('prefsModal'),
+  closePrefsBtn: document.getElementById('closePrefsBtn'),
+  prefSoundEnabled: document.getElementById('prefSoundEnabled'),
+  prefVolumeSlider: document.getElementById('prefVolumeSlider'),
+  prefVolumeLabel: document.getElementById('prefVolumeLabel'),
+  prefThemeGrid: document.getElementById('prefThemeGrid'),
+  prefHaptics: document.getElementById('prefHaptics'),
 
   screenHome: document.getElementById('screenHome'),
   screenQuickSettings: document.getElementById('screenQuickSettings'),
@@ -718,6 +756,7 @@ el.quickDecryptBtn.addEventListener('click', () => {
   el.quickVaultCard.classList.add('is-unlocked');
   el.quickGotItBtn.disabled = false;
   sfx.decrypt();
+  vibrate(18);
 });
 
 el.quickGotItBtn.addEventListener('click', () => {
@@ -858,6 +897,7 @@ function showQuickCelebration(imposterWon) {
     el.celebrateSub.textContent = 'Bluffers shut down.';
   }
   sfx.win(imposterWon);
+  vibrate([20, 40, 30]);
   showScreen('QUICK_CELEBRATE');
   launchConfetti(54);
   setTimeout(() => launchConfetti(32), 350);
@@ -1286,5 +1326,65 @@ function registerServiceWorker() {
   }).catch(() => {});
 }
 
+function applyPrefsUI() {
+  if (prefs.theme === 'indigo') {
+    document.documentElement.removeAttribute('data-theme');
+  } else {
+    document.documentElement.setAttribute('data-theme', prefs.theme);
+  }
+  el.prefSoundEnabled.checked = Boolean(prefs.soundEnabled);
+  el.prefVolumeSlider.value = String(prefs.volume);
+  el.prefVolumeSlider.disabled = !prefs.soundEnabled;
+  el.prefVolumeLabel.textContent = prefs.soundEnabled ? `${prefs.volume}%` : 'Muted';
+  el.prefHaptics.checked = Boolean(prefs.haptics);
+  el.prefThemeGrid.querySelectorAll('.theme-chip').forEach((chip) => {
+    chip.classList.toggle('active', chip.dataset.theme === prefs.theme);
+  });
+}
+
+el.openPrefsBtn.addEventListener('click', () => {
+  sfx.pop();
+  applyPrefsUI();
+  el.prefsModal.hidden = false;
+});
+el.closePrefsBtn.addEventListener('click', () => {
+  sfx.pop();
+  el.prefsModal.hidden = true;
+});
+el.prefsModal.addEventListener('click', (e) => {
+  if (e.target === el.prefsModal) el.prefsModal.hidden = true;
+});
+
+el.prefSoundEnabled.addEventListener('change', () => {
+  prefs.soundEnabled = el.prefSoundEnabled.checked;
+  savePrefs();
+  applyPrefsUI();
+  if (prefs.soundEnabled) sfx.pop();
+});
+
+el.prefVolumeSlider.addEventListener('input', () => {
+  prefs.volume = Number(el.prefVolumeSlider.value);
+  savePrefs();
+  applyPrefsUI();
+});
+el.prefVolumeSlider.addEventListener('change', () => sfx.pop());
+
+el.prefHaptics.addEventListener('change', () => {
+  prefs.haptics = el.prefHaptics.checked;
+  savePrefs();
+  if (prefs.haptics) vibrate(20);
+});
+
+el.prefThemeGrid.querySelectorAll('.theme-chip').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    prefs.theme = chip.dataset.theme || 'indigo';
+    savePrefs();
+    applyPrefsUI();
+    sfx.pop();
+    vibrate(12);
+  });
+});
+
+applyPrefsUI();
 registerServiceWorker();
 bootstrap();
