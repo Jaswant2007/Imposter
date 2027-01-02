@@ -85,9 +85,8 @@ html, body {
 .orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(70px);
-  opacity: 0.28;
-  animation: floatOrb 12s ease-in-out infinite alternate;
+  filter: blur(80px);
+  opacity: 0.18;
 }
 
 .orb-1 {
@@ -508,7 +507,8 @@ html, body {
 }
 
 .circle-node-active {
-  animation: pulseRing 1.5s ease-in-out infinite;
+  stroke-width: 3;
+  stroke-opacity: 0.85;
 }
 
 /* Manual Player Roster */
@@ -639,28 +639,16 @@ html, body {
 
 .scanner-beam {
   position: absolute;
+  top: 0;
   left: 0;
   right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, var(--mint), transparent);
-  box-shadow: 0 0 14px var(--mint);
-  animation: scanSweep 2.4s ease-in-out infinite;
+  height: 2px;
+  background: rgba(46, 196, 182, 0.45);
   pointer-events: none;
 }
 
-@keyframes scanSweep {
-  0% { top: 12%; opacity: 0.2; }
-  50% { top: 88%; opacity: 0.9; }
-  100% { top: 12%; opacity: 0.2; }
-}
-
 .directed-flow-line {
-  stroke-dasharray: 6 6;
-  animation: flowDash 1.4s linear infinite;
-}
-
-@keyframes flowDash {
-  to { stroke-dashoffset: -24; }
+  stroke-dasharray: 5 5;
 }
 
 /* GOATED Dramatic Reveal Screen */
@@ -682,14 +670,9 @@ html, body {
   top: 0;
   left: 0;
   right: 0;
-  height: 5px;
-  background: linear-gradient(90deg, var(--coral), var(--primary), var(--mint), var(--coral));
-  background-size: 200% 100%;
-  animation: sirenSlide 1s linear infinite;
-}
-
-@keyframes sirenSlide {
-  to { background-position: 200% 0; }
+  height: 3px;
+  background: var(--primary);
+  opacity: 0.85;
 }
 
 .goated-kicker {
@@ -714,22 +697,21 @@ html, body {
 
 .goated-card {
   text-align: center;
-  animation: goatedBoom 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: cardSettle 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .goated-imposter-card {
   background: linear-gradient(155deg, #3a1426 0%, #1c0c18 100%);
-  border-color: rgba(255, 77, 109, 0.75);
-  box-shadow: 0 0 36px rgba(255, 77, 109, 0.28);
+  border-color: rgba(255, 77, 109, 0.65);
+  box-shadow: 0 12px 28px rgba(255, 77, 109, 0.18);
 }
 
 .goated-big-name {
   font-family: var(--font-display);
-  font-size: 2.3rem;
+  font-size: 2.2rem;
   font-weight: 700;
-  color: #ff4d6d;
+  color: #ff6b84;
   margin-top: 6px;
-  animation: imposterPulse 1.5s ease-in-out infinite;
 }
 
 .goated-sub {
@@ -766,7 +748,7 @@ html, body {
 }
 
 .choice-card {
-  animation: goatedBoom 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: cardSettle 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .verdict-emoji, .celebrate-trophy {
@@ -1552,12 +1534,11 @@ html, body {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: rgba(46, 196, 182, 0.18);
-  border: 1px solid rgba(46, 196, 182, 0.45);
+  background: rgba(46, 196, 182, 0.16);
+  border: 1px solid rgba(46, 196, 182, 0.4);
   display: grid;
   place-items: center;
   font-size: 1.05rem;
-  animation: sparkPulse 1.8s ease-in-out infinite;
 }
 
 .update-title {
@@ -1609,9 +1590,10 @@ html, body {
   transition: transform 140ms ease, border-color 140ms ease;
 }
 
-.prefs-fab:active { transform: scale(0.92); }
+.prefs-fab:active { transform: scale(0.94); }
 @media (hover: hover) and (pointer: fine) {
-  .prefs-fab:hover { border-color: var(--primary); transform: rotate(24deg); }
+  .prefs-fab:hover { border-color: var(--primary); background: var(--surface-2); }
+  .theme-chip:hover { border-color: var(--primary); transform: translateY(-1px); }
 }
 
 .prefs-backdrop {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bluffr-shell-v17';
+const CACHE_NAME = 'bluffr-shell-v18';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
