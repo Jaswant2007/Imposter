@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0b0e1d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Imposter" />
-  <title>Imposter — Word Game</title>
+  <meta name="apple-mobile-web-app-title" content="Bluffr" />
+  <title>Bluffr — Word Party</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -26,9 +26,9 @@
   <div class="splash-overlay" id="splashOverlay">
     <div class="splash-card">
       <div class="splash-emblem splash-logo-wrap">
-        <img src="/icon.svg" alt="Imposter Spy Mask Logo" class="splash-logo-img" />
+        <img src="/icon.svg" alt="Bluffr Logo" class="splash-logo-img" />
       </div>
-      <h1 class="splash-title">IMPOSTER</h1>
+      <h1 class="splash-title">BLUFFR</h1>
       <p class="splash-sub">Bluff sharp. Spot fast.</p>
     </div>
   </div>
@@ -39,7 +39,7 @@
     <header class="topbar" id="topbar" hidden>
       <div class="topbar-left">
         <img src="/icon.svg" alt="" class="brand-logo" aria-hidden="true" />
-        <span class="brand-title">IMPOSTER</span>
+        <span class="brand-title">BLUFFR</span>
         <span class="room-pill" id="headerRoomCode">----</span>
       </div>
       <div class="topbar-right">
@@ -54,8 +54,14 @@
     <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
     <div class="update-banner" id="updateBanner" hidden>
-      <span>New version ready</span>
-      <button type="button" class="btn btn-primary btn-sm" id="updateAppBtn">Update available</button>
+      <div class="update-info">
+        <span class="update-spark" aria-hidden="true">✨</span>
+        <div>
+          <div class="update-title">Fresh Update Ready</div>
+          <div class="update-sub">New look &amp; features</div>
+        </div>
+      </div>
+      <button type="button" class="btn update-btn btn-sm" id="updateAppBtn">Refresh Now</button>
     </div>
 
     <div class="loading-overlay" id="loadingOverlay" hidden>
@@ -67,7 +73,7 @@
       <!-- HOME SCREEN: ADD PLAYERS & PICK CATEGORY -->
       <section class="screen" id="screenHome">
         <div class="hero">
-          <h1 class="display-title">IMPOSTER</h1>
+          <h1 class="display-title">BLUFFR</h1>
           <p class="subtitle">Pick a vibe. Spot the bluffer.</p>
         </div>
 
