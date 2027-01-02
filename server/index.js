@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import express from 'express';
 import { Server as SocketIOServer } from 'socket.io';
 import { BstClient } from './bstClient.js';
-import { GameManager, pickWeightedImposters, secureShuffle } from './gameEngine.js';
+import { GameManager, MAX_PLAYERS, pickWeightedImposters, secureShuffle } from './gameEngine.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
@@ -86,8 +86,8 @@ export function createAppServer({ bstClient = new BstClient(), durations = {} } 
         seen.add(lower);
         cleaned.push(name);
       }
-      if (cleaned.length < 3 || cleaned.length > 12) {
-        return res.status(400).json({ error: 'Add between 3 and 12 players to start.' });
+      if (cleaned.length < 3 || cleaned.length > MAX_PLAYERS) {
+        return res.status(400).json({ error: `Add between 3 and ${MAX_PLAYERS} players to start.` });
       }
 
       const excludedKeys = new Set(
