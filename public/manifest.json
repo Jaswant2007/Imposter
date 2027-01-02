@@ -1,12 +1,12 @@
 {
-  "name": "Imposter — BST Word Game",
-  "short_name": "Imposter",
+  "name": "Bluffr — Word Party Game",
+  "short_name": "Bluffr",
   "description": "Multiplayer social deduction word game powered by a C Binary Search Tree.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0d1021",
-  "theme_color": "#0d1021",
+  "background_color": "#0b0e1d",
+  "theme_color": "#0b0e1d",
   "icons": [
     {
       "src": "/icon-192.png",
