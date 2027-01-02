@@ -29,7 +29,7 @@ static void test_insert_search_select(void) {
     const char *cats[] = {"Food", "Animals", "Places", "Food", "Food", "Sports", "Tech"};
 
     for (int i = 0; i < 7; i++) {
-        root = bst_insert(root, keys[i], cats[i], words[i], &inserted);
+        root = bst_insert(root, keys[i], cats[i], words[i], "Hint", &inserted);
         assert(inserted == 1);
     }
 
@@ -40,11 +40,11 @@ static void test_insert_search_select(void) {
     verify_bst_invariants(root, &prev, &has_prev);
 
     /* Duplicate key updates in place */
-    root = bst_insert(root, 35, "Food", "Ramen", &inserted);
+    root = bst_insert(root, 35, "Food", "Ramen", "Noodles", &inserted);
     assert(inserted == 0);
     assert(bst_count(root) == 7);
     const BSTNode *found = bst_search(root, 35);
-    assert(found != NULL && strcmp(found->word, "Ramen") == 0);
+    assert(found != NULL && strcmp(found->word, "Ramen") == 0 && strcmp(found->hint, "Noodles") == 0);
     assert(bst_search(root, 999) == NULL);
 
     /* Order-statistic selection must return keys in sorted order: 10, 25, 35, 50, 60, 75, 90 */

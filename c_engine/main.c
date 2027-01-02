@@ -143,6 +143,8 @@ int main(int argc, char **argv) {
                 print_json_escaped(chosen->category);
                 printf(",\"word\":");
                 print_json_escaped(chosen->word);
+                printf(",\"hint\":");
+                print_json_escaped(chosen->hint);
                 printf(",\"poolSize\":%d}\n", total);
             }
         }

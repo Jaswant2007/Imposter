@@ -34,32 +34,34 @@ static void update_size(BSTNode *node) {
     node->size = 1 + left_sz + right_sz;
 }
 
-BSTNode *bst_create_node(int key, const char *category, const char *word) {
+BSTNode *bst_create_node(int key, const char *category, const char *word, const char *hint) {
     BSTNode *node = (BSTNode *)malloc(sizeof(BSTNode));
     if (!node) return NULL;
     node->key = key;
     safe_copy(node->category, category, MAX_CAT_LEN);
     safe_copy(node->word, word, MAX_WORD_LEN);
+    safe_copy(node->hint, hint, MAX_HINT_LEN);
     node->size = 1;
     node->left = NULL;
     node->right = NULL;
     return node;
 }
 
-BSTNode *bst_insert(BSTNode *root, int key, const char *category, const char *word, int *inserted) {
+BSTNode *bst_insert(BSTNode *root, int key, const char *category, const char *word, const char *hint, int *inserted) {
     if (!root) {
         if (inserted) *inserted = 1;
-        return bst_create_node(key, category, word);
+        return bst_create_node(key, category, word, hint);
     }
 
     if (key < root->key) {
-        root->left = bst_insert(root->left, key, category, word, inserted);
+        root->left = bst_insert(root->left, key, category, word, hint, inserted);
     } else if (key > root->key) {
-        root->right = bst_insert(root->right, key, category, word, inserted);
+        root->right = bst_insert(root->right, key, category, word, hint, inserted);
     } else {
         /* Duplicate key: update payload in-place without duplicating node */
         safe_copy(root->category, category, MAX_CAT_LEN);
         safe_copy(root->word, word, MAX_WORD_LEN);
+        safe_copy(root->hint, hint, MAX_HINT_LEN);
         if (inserted) *inserted = 0;
     }
 
@@ -113,6 +115,7 @@ BSTNode *bst_delete(BSTNode *root, int key, int *deleted) {
             root->key = succ->key;
             safe_copy(root->category, succ->category, MAX_CAT_LEN);
             safe_copy(root->word, succ->word, MAX_WORD_LEN);
+            safe_copy(root->hint, succ->hint, MAX_HINT_LEN);
             int dummy = 0;
             root->right = bst_delete(root->right, succ->key, &dummy);
         }
@@ -167,7 +170,7 @@ BSTNode *bst_load_file(const char *filepath, int *loaded_count) {
     if (!fp) return NULL;
 
     BSTNode *root = NULL;
-    char line[256];
+    char line[320];
     int count = 0;
 
     while (fgets(line, sizeof(line), fp)) {
@@ -184,13 +187,20 @@ BSTNode *bst_load_file(const char *filepath, int *loaded_count) {
         *sep2 = '\0';
         char *word = sep2 + 1;
 
+        char *hint = "";
+        char *sep3 = strchr(word, '|');
+        if (sep3) {
+            *sep3 = '\0';
+            hint = sep3 + 1;
+        }
+
         char *endptr = NULL;
         long key_val = strtol(line, &endptr, 10);
         if (endptr == line || *endptr != '\0') continue;
         if (cat[0] == '\0' || word[0] == '\0') continue;
 
         int inserted = 0;
-        root = bst_insert(root, (int)key_val, cat, word, &inserted);
+        root = bst_insert(root, (int)key_val, cat, word, hint, &inserted);
         if (inserted) count++;
     }
 
@@ -202,7 +212,7 @@ BSTNode *bst_load_file(const char *filepath, int *loaded_count) {
 static void filter_collect(const BSTNode *node, const char *category, BSTNode **filtered) {
     if (!node) return;
     if (str_eq_ci(node->category, category)) {
-        *filtered = bst_insert(*filtered, node->key, node->category, node->word, NULL);
+        *filtered = bst_insert(*filtered, node->key, node->category, node->word, node->hint, NULL);
     }
     filter_collect(node->left, category, filtered);
     filter_collect(node->right, category, filtered);
@@ -211,7 +221,6 @@ static void filter_collect(const BSTNode *node, const char *category, BSTNode **
 BSTNode *bst_filter_category(const BSTNode *root, const char *category) {
     if (!root || !category || category[0] == '\0') return NULL;
     BSTNode *filtered = NULL;
-    /* Preorder insertion preserves original BST shape for matching keys */
     filter_collect(root, category, &filtered);
     return filtered;
 }

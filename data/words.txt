@@ -1,120 +1,240 @@
-60|Food|Pizza
-30|Animals|Elephant
-90|Places|Library
-15|Objects|Umbrella
-45|Food|Sushi
-75|Sports|Basketball
-105|Movies & Tech|Smartphone
-8|Nature|Rainbow
-22|Professions|Doctor
-38|Clothing|Jacket
-52|Music|Guitar
-68|Vehicles|Subway
-82|Holidays|Halloween
-98|Nature|Waterfall
-112|Professions|Chef
-4|Clothing|Sneakers
-11|Music|Piano
-19|Vehicles|Bicycle
-26|Holidays|Birthday
-34|Animals|Penguin
-41|Places|Airport
-49|Objects|Telescope
-56|Food|Croissant
-64|Sports|Archery
-71|Movies & Tech|Algorithm
-79|Nature|Volcano
-86|Professions|Pilot
-94|Clothing|Sunglasses
-101|Music|Drums
-109|Vehicles|Helicopter
-116|Holidays|Fireworks
-2|Animals|Chameleon
-6|Places|Museum
-10|Objects|Compass
-13|Food|Avocado
-17|Sports|Surfing
-21|Movies & Tech|Satellite
-24|Nature|Glacier
-28|Professions|Firefighter
-32|Clothing|Sweater
-36|Music|Violin
-40|Vehicles|Scooter
-43|Holidays|Carnival
-47|Animals|Octopus
-51|Places|Lighthouse
-54|Objects|Lantern
-58|Food|Ramen
-62|Sports|Fencing
-66|Movies & Tech|Firewall
-70|Nature|Desert
-73|Professions|Astronaut
-77|Clothing|Hoodie
-81|Music|Microphone
-84|Vehicles|Sailboat
-88|Holidays|Thanksgiving
-92|Animals|Flamingo
-96|Places|Aquarium
-100|Objects|Hourglass
-103|Food|Tacos
-107|Sports|Badminton
-111|Movies & Tech|Hologram
-114|Nature|Canyon
-118|Professions|Detective
-1|Clothing|Scarf
-3|Music|Trumpet
-5|Vehicles|Train
-7|Holidays|New Year
-9|Animals|Kangaroo
-12|Places|Bakery
-14|Objects|Microscope
-16|Food|Pancakes
-18|Sports|Kayaking
-20|Movies & Tech|Keyboard
-23|Nature|Island
-25|Professions|Teacher
-27|Clothing|Raincoat
-29|Music|Headphones
-31|Vehicles|Ambulance
-33|Holidays|Picnic
-35|Animals|Dolphin
-37|Places|Pyramid
-39|Objects|Scissors
-42|Food|Dumplings
-44|Sports|Gymnastics
-46|Movies & Tech|Database
-48|Nature|Forest
-50|Professions|Photographer
-53|Clothing|Watch
-55|Music|Saxophone
-57|Vehicles|Rocket
-59|Holidays|Camping
-61|Animals|Hedgehog
-63|Places|Observatory
-65|Objects|Thermos
-67|Food|Gelato
-69|Sports|Snowboarding
-72|Movies & Tech|Bluetooth
-74|Nature|Tornado
-76|Professions|Architect
-78|Clothing|Boots
-80|Music|Concert
-83|Vehicles|Ferry
-85|Holidays|Graduation
-87|Animals|Peacock
-89|Places|Greenhouse
-91|Objects|Binoculars
-93|Food|Waffles
-95|Sports|Volleyball
-97|Movies & Tech|Compiler
-99|Nature|Coral Reef
-102|Professions|Baker
-104|Clothing|Gloves
-106|Music|Karaoke
-108|Vehicles|Motorcycle
-110|Holidays|Road Trip
-113|Animals|Raccoon
-115|Places|Stadium
-117|Objects|Flashlight
-119|Food|Popcorn
-120|Sports|Tennis
+120|Movies & Tech|Podcast|Audio show
+60|Places|Stadium|Sports crowd
+30|Animals|Monkey|Climbs trees
+15|Food|Tacos|Folded shell
+7|Food|Burger|Bun & patty
+3|Food|Cake|Birthday sweet
+1|Food|Pizza|Cheese slice
+2|Food|Apple|Red fruit
+5|Food|Milk|White drink
+4|Food|Bread|Bakery loaf
+6|Food|Banana|Yellow fruit
+11|Food|Sushi|Rolled fish
+9|Food|Egg|Breakfast shell
+8|Food|Ice Cream|Frozen scoop
+10|Food|Rice|White grains
+13|Food|Avocado|Green toast
+12|Food|Croissant|Flaky pastry
+14|Food|Ramen|Hot noodles
+22|Animals|Cat|Purring pet
+18|Food|Gelato|Italian scoop
+16|Food|Pancakes|Syrup stack
+17|Food|Dumplings|Steamed pocket
+20|Food|Popcorn|Cinema snack
+19|Food|Waffles|Grid breakfast
+21|Animals|Dog|Loyal pet
+26|Animals|Lion|Jungle king
+24|Animals|Bird|Has feathers
+23|Animals|Fish|Swims underwater
+25|Animals|Cow|Farm milk
+28|Animals|Frog|Jumps & croaks
+27|Animals|Duck|Quacks loudly
+29|Animals|Horse|Gallops fast
+45|Places|Hospital|Doctors work
+37|Animals|Dolphin|Smart swimmer
+33|Animals|Chameleon|Changes color
+31|Animals|Elephant|Long trunk
+32|Animals|Penguin|Tuxedo bird
+35|Animals|Flamingo|Pink stilt
+34|Animals|Octopus|Eight arms
+36|Animals|Kangaroo|Pouch jumper
+41|Places|School|Classrooms
+39|Animals|Peacock|Feather fan
+38|Animals|Hedgehog|Spiky ball
+40|Animals|Raccoon|Masked bandit
+43|Places|Park|Swings & grass
+42|Places|Home|Where you live
+44|Places|Beach|Sand & waves
+52|Places|Airport|Runways & gates
+48|Places|Church|Sunday bells
+46|Places|Zoo|Caged animals
+47|Places|Market|Buy groceries
+50|Places|Farm|Crops & barn
+49|Places|Bridge|Crosses river
+51|Places|Library|Quiet books
+56|Places|Bakery|Fresh loaves
+54|Places|Lighthouse|Coastal beam
+53|Places|Museum|Old artifacts
+55|Places|Aquarium|Glass tanks
+58|Places|Observatory|Star dome
+57|Places|Pyramid|Desert tomb
+59|Places|Greenhouse|Glass plants
+90|Sports|Skating|Ice blades
+75|Objects|Hourglass|Falling sand
+67|Objects|Clock|Tells time
+63|Objects|Cup|Hold drinks
+61|Objects|Chair|Four legs seat
+62|Objects|Bed|Sleep on it
+65|Objects|Pen|Ink writer
+64|Objects|Book|Paper pages
+66|Objects|Phone|Pocket screen
+71|Objects|Umbrella|Rain shield
+69|Objects|Spoon|Soup scoop
+68|Objects|Key|Opens lock
+70|Objects|Mirror|Shows reflection
+73|Objects|Compass|Points north
+72|Objects|Telescope|Zooms stars
+74|Objects|Lantern|Hanging light
+82|Sports|Cricket|Bat & wicket
+78|Objects|Thermos|Keeps hot
+76|Objects|Microscope|Tiny cells
+77|Objects|Scissors|Two blades
+80|Objects|Flashlight|Hand beam
+79|Objects|Binoculars|Two lenses
+81|Sports|Soccer|Kick the ball
+86|Sports|Cycling|Two wheels
+84|Sports|Swimming|Pool laps
+83|Sports|Tennis|Racket & net
+85|Sports|Running|Track race
+88|Sports|Golf|Tiny hole
+87|Sports|Boxing|Ring gloves
+89|Sports|Chess|Checkmate board
+105|Movies & Tech|Game|Play with controller
+97|Sports|Gymnastics|Flips & mat
+93|Sports|Surfing|Ocean board
+91|Sports|Basketball|Hoop dunk
+92|Sports|Archery|Bow & arrow
+95|Sports|Badminton|Shuttlecock
+94|Sports|Fencing|Thin sword
+96|Sports|Kayaking|Paddle boat
+101|Movies & Tech|Camera|Takes photos
+99|Sports|Volleyball|Beach net
+98|Sports|Snowboarding|Winter slope
+100|Sports|Bowling|Ten pins
+103|Movies & Tech|TV|Living room screen
+102|Movies & Tech|Laptop|Folding PC
+104|Movies & Tech|Robot|Metal helper
+112|Movies & Tech|Algorithm|Step recipe
+108|Movies & Tech|Watch|Wrist screen
+106|Movies & Tech|Movie|Two-hour story
+107|Movies & Tech|Radio|Audio waves
+110|Movies & Tech|Password|Secret login
+109|Movies & Tech|Email|Digital letter
+111|Movies & Tech|Smartphone|Touchscreen
+116|Movies & Tech|Keyboard|Typing keys
+114|Movies & Tech|Firewall|Network guard
+113|Movies & Tech|Satellite|Orbits Earth
+115|Movies & Tech|Hologram|3D light
+118|Movies & Tech|Bluetooth|Short wireless
+117|Movies & Tech|Database|Stored tables
+119|Movies & Tech|Compiler|Code translator
+180|Clothing|Gloves|Hand warmers
+150|Professions|Tailor|Sews clothes
+135|Nature|Desert|Dry dunes
+127|Nature|Cloud|Sky puff
+123|Nature|Rain|Falling drops
+121|Nature|Sun|Daytime star
+122|Nature|Moon|Night glow
+125|Nature|River|Flowing water
+124|Nature|Tree|Bark & leaves
+126|Nature|Snow|Cold flakes
+131|Nature|Rainbow|Seven colors
+129|Nature|Mountain|Tall peak
+128|Nature|Flower|Blooming petals
+130|Nature|Star|Twinkles far
+133|Nature|Volcano|Lava crater
+132|Nature|Waterfall|Cliffs & mist
+134|Nature|Glacier|Moving ice
+142|Professions|Teacher|School lessons
+138|Nature|Tornado|Spinning wind
+136|Nature|Island|Land in water
+137|Nature|Forest|Dense woods
+140|Nature|Coral Reef|Ocean garden
+139|Nature|Canyon|Deep gorge
+141|Professions|Doctor|Heals patients
+146|Professions|Driver|Steers vehicle
+144|Professions|Police|Keeps peace
+143|Professions|Chef|Cooks meals
+145|Professions|Farmer|Grows food
+148|Professions|Singer|Voice performer
+147|Professions|Nurse|Hospital care
+149|Professions|Painter|Brush & canvas
+165|Clothing|Jeans|Blue denim
+157|Professions|Baker|Pastries & bread
+153|Professions|Astronaut|Space walker
+151|Professions|Pilot|Flies plane
+152|Professions|Firefighter|Stops flames
+155|Professions|Photographer|Captures moments
+154|Professions|Detective|Solves clues
+156|Professions|Architect|Designs buildings
+161|Clothing|Hat|On your head
+159|Professions|Mechanic|Fixes engines
+158|Professions|Dentist|Checks teeth
+160|Professions|Magician|Card tricks
+163|Clothing|Shoes|Walk in them
+162|Clothing|Shirt|Upper wear
+164|Clothing|Socks|Inside shoes
+172|Clothing|Sneakers|Sport shoes
+168|Clothing|Dress|One-piece outfit
+166|Clothing|Coat|Winter layer
+167|Clothing|Belt|Waist strap
+170|Clothing|Shorts|Summer legs
+169|Clothing|Cap|Sun visor
+171|Clothing|Jacket|Zippered top
+176|Clothing|Scarf|Neck wrap
+174|Clothing|Sweater|Knit warmth
+173|Clothing|Sunglasses|Shades eyes
+175|Clothing|Hoodie|Pullover cap
+178|Clothing|Watch|Wrist strap
+177|Clothing|Raincoat|Waterproof
+179|Clothing|Boots|Ankle footwear
+210|Vehicles|Van|Boxy carrier
+195|Music|Saxophone|Jazz brass
+187|Music|Dance|Move to beat
+183|Music|Piano|Black & white keys
+181|Music|Song|Sung melody
+182|Music|Guitar|Six strings
+185|Music|Flute|Blown tube
+184|Music|Drums|Beat sticks
+186|Music|Bell|Rings loud
+191|Music|Violin|Bow strings
+189|Music|Speaker|Loud sound
+188|Music|Stage|Concert platform
+190|Music|Whistle|Sharp blow
+193|Music|Trumpet|Brass horn
+192|Music|Microphone|Voice boost
+194|Music|Headphones|Private audio
+202|Vehicles|Train|Iron tracks
+198|Music|Choir|Group singing
+196|Music|Concert|Live show
+197|Music|Karaoke|Sing lyrics
+200|Music|Accordion|Squeeze box
+199|Music|Metronome|Steady tick
+201|Vehicles|Bus|City stops
+206|Vehicles|Truck|Heavy cargo
+204|Vehicles|Bike|Two pedals
+203|Vehicles|Car|Four wheels
+205|Vehicles|Boat|Floats on lake
+208|Vehicles|Taxi|Hired ride
+207|Vehicles|Plane|Wings in sky
+209|Vehicles|Ship|Ocean vessel
+225|Holidays|New Year|Midnight countdown
+217|Vehicles|Rocket|Space launch
+213|Vehicles|Helicopter|Spinning blades
+211|Vehicles|Subway|Underground rail
+212|Vehicles|Bicycle|Chain & handlebars
+215|Vehicles|Sailboat|Wind canvas
+214|Vehicles|Scooter|Stand & kick
+216|Vehicles|Ambulance|Siren rescue
+221|Holidays|Christmas|Dec 25 tree
+219|Vehicles|Motorcycle|Loud two-wheeler
+218|Vehicles|Ferry|Carries cars
+220|Vehicles|Tractor|Farm puller
+223|Holidays|Halloween|Costumes & candy
+222|Holidays|Birthday|Candles & cake
+224|Holidays|Easter|Painted eggs
+233|Holidays|Thanksgiving|Autumn feast
+229|Holidays|Vacation|Time off
+227|Holidays|Picnic|Blanket lunch
+226|Holidays|Wedding|Rings & vows
+228|Holidays|Party|Music & guests
+231|Holidays|Fireworks|Night bursts
+230|Holidays|Gift|Wrapped box
+232|Holidays|Carnival|Parade floats
+237|Holidays|Valentine|Red hearts
+235|Holidays|Graduation|Cap & gown
+234|Holidays|Camping|Tent & fire
+236|Holidays|Road Trip|Highway drive
+239|Holidays|Anniversary|Yearly milestone
+238|Holidays|Festival|Street celebration
+240|Holidays|Bonfire|Evening flames
