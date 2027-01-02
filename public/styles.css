@@ -783,6 +783,61 @@ html, body {
   text-shadow: 0 0 22px rgba(46, 196, 182, 0.5);
 }
 
+.celebrate-ring {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 3px solid rgba(46, 196, 182, 0.65);
+  transform: translate(-50%, -50%) scale(0.4);
+  pointer-events: none;
+}
+
+.celebrate-hero.win-crew .celebrate-ring {
+  display: block;
+  animation: crewShockwave 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.crew-streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(46, 196, 182, 0.16);
+  border: 1.5px solid rgba(46, 196, 182, 0.65);
+  color: #b8fff6;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  box-shadow: 0 0 20px rgba(46, 196, 182, 0.25);
+  animation: streakPop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 180ms both;
+}
+
+.streak-flame {
+  display: inline-block;
+  animation: flameWiggle 700ms ease-in-out infinite alternate;
+}
+
+@keyframes crewShockwave {
+  0% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.35); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.4); }
+}
+
+@keyframes streakPop {
+  0% { opacity: 0; transform: scale(0.6) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes flameWiggle {
+  from { transform: scale(1) rotate(-6deg); }
+  to { transform: scale(1.18) rotate(6deg); }
+}
+
 @keyframes trophyBounce {
   from { transform: translateY(0) scale(1) rotate(-3deg); }
   to { transform: translateY(-8px) scale(1.08) rotate(3deg); }
