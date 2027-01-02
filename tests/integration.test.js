@@ -1,7 +1,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { io as createClient } from 'socket.io-client';
 import { createAppServer } from '../server/index.js';
+import { WORD_ICONS } from '../server/wordVisuals.js';
 
 function connectClient(baseUrl, token) {
   return new Promise((resolve, reject) => {
@@ -190,6 +192,18 @@ describe('End-to-end 3-client round with real C BST engine', () => {
       assert.equal(quickData.category, 'Food');
       assert.ok(typeof quickData.word === 'string' && quickData.word.length > 0);
       assert.equal(quickData.players.filter((p) => p.isImposter).length, 1);
+
+      // 10. Every word in data/words.txt has an exact visual icon and valid SVG image endpoint
+      const lines = fs.readFileSync('data/words.txt', 'utf8').trim().split(/\r?\n/);
+      for (const line of lines) {
+        const word = line.split('|')[2];
+        assert.ok(WORD_ICONS[word], `Missing exact icon for word: ${word}`);
+      }
+      const imgRes = await fetch(`${baseUrl}/api/word-image/${encodeURIComponent(quickData.word)}`);
+      assert.equal(imgRes.status, 200);
+      assert.match(imgRes.headers.get('content-type') || '', /image\/svg\+xml/);
+      const svgBody = await imgRes.text();
+      assert.ok(svgBody.includes('<svg') && svgBody.includes(quickData.word));
     } finally {
       c1?.socket?.disconnect();
       c2?.socket?.disconnect();

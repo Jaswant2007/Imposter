@@ -6,6 +6,7 @@ import express from 'express';
 import { Server as SocketIOServer } from 'socket.io';
 import { BstClient } from './bstClient.js';
 import { GameManager, MAX_PLAYERS, pickWeightedImposters, secureShuffle } from './gameEngine.js';
+import { renderWordImageSvg } from './wordVisuals.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
@@ -47,6 +48,13 @@ export function createAppServer({ bstClient = new BstClient(), durations = {} } 
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, serverTime: Date.now() });
+  });
+
+  app.get('/api/word-image/:word', (req, res) => {
+    const svg = renderWordImageSvg(req.params.word);
+    res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.send(svg);
   });
 
   app.get('/api/categories', async (_req, res) => {
