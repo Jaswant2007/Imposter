@@ -304,7 +304,29 @@
 
         <div class="sticky-actions">
           <button type="button" class="btn btn-secondary btn-block" id="quickShuffleOrderBtn">
-            Shuffle Circle Order
+            Shuffle Circle
+          </button>
+          <button type="button" class="btn btn-primary btn-lg btn-block" id="quickEndRoundBtn">
+            End Round →
+          </button>
+        </div>
+      </section>
+
+      <!-- PASS & PLAY STEP 5B: ONE MORE ROUND OR REVEAL IMPOSTER -->
+      <section class="screen" id="screenQuickRoundChoice" hidden>
+        <div class="phase-header">
+          <span class="phase-pill">ROUND COMPLETE</span>
+        </div>
+
+        <div class="card choice-card">
+          <div class="verdict-emoji" aria-hidden="true">🎭</div>
+          <h2 class="result-title">What's Next?</h2>
+          <p class="result-reason">Run another clue loop or unmask the bluffer.</p>
+        </div>
+
+        <div class="sticky-actions">
+          <button type="button" class="btn btn-primary btn-lg btn-block" id="quickAnotherRoundBtn">
+            One More Round (Shuffle Graph)
           </button>
           <button type="button" class="btn btn-danger btn-lg btn-block" id="quickRevealAnswerBtn">
             Reveal Imposter &amp; Word
@@ -312,24 +334,24 @@
         </div>
       </section>
 
-      <!-- PASS & PLAY STEP 6: GOATED FUNNY REVEAL SCREEN -->
+      <!-- PASS & PLAY STEP 6: DRAMATIC REVEAL SCREEN -->
       <section class="screen" id="screenQuickReveal" hidden>
         <div class="goated-stage" id="goatedStage">
           <div class="goated-scanner card" id="goatedScanner">
             <div class="siren-bar" aria-hidden="true"></div>
-            <div class="goated-kicker" id="goatedKicker">ANALYZING SUSPECTS...</div>
-            <div class="goated-headline" id="goatedHeadline">🔍 Checking Alibis...</div>
-            <p class="goated-roast" id="goatedRoast">Hold onto your seats...</p>
+            <div class="goated-kicker" id="goatedKicker">ANALYZING...</div>
+            <div class="goated-headline" id="goatedHeadline">Checking Alibis</div>
+            <p class="goated-roast" id="goatedRoast">Stand by...</p>
           </div>
 
           <div class="card goated-card goated-imposter-card" id="goatedImposterCard" hidden>
-            <div class="muted-label">CAUGHT IN 4K 📸</div>
+            <div class="muted-label">THE IMPOSTER</div>
             <div class="goated-big-name" id="quickResultImposter">---</div>
-            <div class="goated-sub" id="goatedImposterVerdict">Certified Master of Bluffing</div>
+            <div class="goated-sub" id="goatedImposterVerdict">Master bluffer.</div>
           </div>
 
           <div class="card goated-card goated-word-card" id="goatedWordCard" hidden>
-            <div class="muted-label">THE SECRET WORD WAS</div>
+            <div class="muted-label">SECRET WORD</div>
             <div class="goated-big-word" id="quickResultWord">---</div>
             <div class="muted-hint" id="quickResultCategory"></div>
           </div>
