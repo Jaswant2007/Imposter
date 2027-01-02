@@ -25,19 +25,20 @@
   <!-- INTRO SPLASH POPUP -->
   <div class="splash-overlay" id="splashOverlay">
     <div class="splash-card">
-      <div class="splash-emblem">
-        <span>?</span>
-        <span class="splash-dot"></span>
+      <div class="splash-emblem splash-logo-wrap">
+        <img src="/icon.svg" alt="Imposter Spy Mask Logo" class="splash-logo-img" />
       </div>
       <h1 class="splash-title">IMPOSTER</h1>
       <p class="splash-sub">One word. One liar. Find the bluff.</p>
     </div>
   </div>
 
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
   <div class="app-shell">
     <header class="topbar" id="topbar" hidden>
       <div class="topbar-left">
-        <span class="brand-dot" aria-hidden="true"></span>
+        <img src="/icon.svg" alt="" class="brand-logo" aria-hidden="true" />
         <span class="brand-title">IMPOSTER</span>
         <span class="room-pill" id="headerRoomCode">----</span>
       </div>
@@ -131,12 +132,12 @@
             </div>
             <label class="setting-row toggle-row">
               <span>Imposter gets hint</span>
-              <input type="checkbox" class="toggle-input" id="quickSettingHint" />
+              <input type="checkbox" class="toggle-input" id="quickSettingHint" checked />
               <span class="toggle-pill" aria-hidden="true"></span>
             </label>
             <label class="setting-row toggle-row">
               <span>Imposter gets category</span>
-              <input type="checkbox" class="toggle-input" id="quickSettingCat" />
+              <input type="checkbox" class="toggle-input" id="quickSettingCat" checked />
               <span class="toggle-pill" aria-hidden="true"></span>
             </label>
             <label class="setting-row toggle-row">
@@ -241,9 +242,12 @@
             <div class="turn-name" id="quickTurnActiveName">---</div>
           </div>
           <svg class="turn-circle-svg" id="quickTurnCircle" viewBox="0 0 320 320" aria-label="Player turn circle"></svg>
-          <button type="button" class="btn btn-secondary btn-block" id="quickNextSpeakerBtn" style="margin-top:10px">
-            Next Speaker →
-          </button>
+          <div class="join-row" style="width:100%;margin-top:10px">
+            <button type="button" class="btn btn-secondary" id="quickShuffleOrderBtn">Shuffle</button>
+            <button type="button" class="btn btn-primary" id="quickNextSpeakerBtn" style="flex:1">
+              Next Speaker →
+            </button>
+          </div>
         </div>
 
         <div class="card reveal-stage" id="quickRevealBox" hidden>
@@ -318,12 +322,12 @@
           </div>
           <label class="setting-row toggle-row">
             <span>Imposter gets hint</span>
-            <input type="checkbox" class="toggle-input" id="lobbySettingHint" />
+            <input type="checkbox" class="toggle-input" id="lobbySettingHint" checked />
             <span class="toggle-pill" aria-hidden="true"></span>
           </label>
           <label class="setting-row toggle-row">
             <span>Imposter gets category</span>
-            <input type="checkbox" class="toggle-input" id="lobbySettingCat" />
+            <input type="checkbox" class="toggle-input" id="lobbySettingCat" checked />
             <span class="toggle-pill" aria-hidden="true"></span>
           </label>
           <label class="setting-row toggle-row">

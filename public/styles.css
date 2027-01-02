@@ -107,15 +107,52 @@ html, body {
   font-weight: 900;
 }
 
-.splash-dot {
+.splash-logo-wrap {
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  background: transparent;
+}
+
+.splash-logo-img {
+  width: 96px;
+  height: 96px;
+  border-radius: 26px;
+  box-shadow: 0 0 42px rgba(108, 99, 255, 0.5);
+  animation: logoFloat 2.4s ease-in-out infinite alternate;
+}
+
+.brand-logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+}
+
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 90;
+}
+
+.confetti-piece {
   position: absolute;
-  top: -6px;
-  right: -6px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--coral);
-  box-shadow: 0 0 14px var(--coral);
+  top: -12px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  animation: confettiFall var(--dur, 1.5s) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+@keyframes logoFloat {
+  from { transform: translateY(0) rotate(-2deg); }
+  to { transform: translateY(-6px) rotate(2deg); }
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(540deg); opacity: 0; }
 }
 
 .splash-title {
@@ -798,6 +835,37 @@ html, body {
   padding: 24px;
   box-shadow: var(--shadow);
   color: var(--text);
+  overflow: hidden;
+}
+
+.flip-face::after {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.08) 50%, transparent 60%);
+  transform: translateX(-60%);
+  animation: cardSheen 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes cardSheen {
+  0%, 65% { transform: translateX(-60%); }
+  100% { transform: translateX(60%); }
+}
+
+.turn-banner.is-mine {
+  border-color: var(--mint);
+  background: rgba(46, 196, 182, 0.12);
+  animation: turnGlow 2s ease-in-out infinite;
+}
+
+@keyframes turnGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(46, 196, 182, 0.25); }
+  50% { box-shadow: 0 0 22px 2px rgba(46, 196, 182, 0.28); }
+}
+
+.circle-node-clickable {
+  cursor: pointer;
 }
 
 .flip-back {

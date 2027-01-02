@@ -21,8 +21,8 @@ const state = {
     lastImposterNames: [],
     settings: {
       imposterCount: 1,
-      imposterGetsHint: false,
-      imposterGetsCategory: false,
+      imposterGetsHint: true,
+      imposterGetsCategory: true,
       imposterSeesTeammates: true
     }
   }
@@ -36,6 +36,7 @@ const el = {
   connText: document.getElementById('connText'),
   leaveBtn: document.getElementById('leaveBtn'),
   toastStack: document.getElementById('toastStack'),
+  confettiLayer: document.getElementById('confettiLayer'),
   updateBanner: document.getElementById('updateBanner'),
   updateAppBtn: document.getElementById('updateAppBtn'),
   loadingOverlay: document.getElementById('loadingOverlay'),
@@ -83,6 +84,7 @@ const el = {
   quickTurnStatusLabel: document.getElementById('quickTurnStatusLabel'),
   quickTurnActiveName: document.getElementById('quickTurnActiveName'),
   quickTurnCircle: document.getElementById('quickTurnCircle'),
+  quickShuffleOrderBtn: document.getElementById('quickShuffleOrderBtn'),
   quickNextSpeakerBtn: document.getElementById('quickNextSpeakerBtn'),
   quickRevealBox: document.getElementById('quickRevealBox'),
   quickResultImposter: document.getElementById('quickResultImposter'),
@@ -221,7 +223,23 @@ function maxImpostersFor(count) {
   return Math.max(1, Math.min(3, Math.floor((Math.max(3, count) - 1) / 2)));
 }
 
-function renderTurnCircle(svgEl, orderedPlayers, activeIndex) {
+function launchConfetti() {
+  if (!el.confettiLayer) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#6c63ff', '#2ec4b6', '#ff4d6d', '#ffb703', '#f4f6ff'];
+  for (let i = 0; i < 28; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = `${Math.random() * 100}%`;
+    piece.style.background = colors[i % colors.length];
+    piece.style.setProperty('--dur', `${1.1 + Math.random() * 0.9}s`);
+    piece.style.animationDelay = `${Math.random() * 0.25}s`;
+    el.confettiLayer.appendChild(piece);
+    setTimeout(() => piece.remove(), 2200);
+  }
+}
+
+function renderTurnCircle(svgEl, orderedPlayers, activeIndex, onNodeClick = null) {
   if (!svgEl || !orderedPlayers.length) return;
   const cx = 160;
   const cy = 160;
@@ -317,6 +335,10 @@ function renderTurnCircle(svgEl, orderedPlayers, activeIndex) {
     const isDone = idx < activeIndex;
     const isActive = idx === activeIndex;
     const g = document.createElementNS(ns, 'g');
+    if (onNodeClick) {
+      g.setAttribute('class', 'circle-node-clickable');
+      g.addEventListener('click', () => onNodeClick(idx));
+    }
 
     if (isActive) {
       const pulse = document.createElementNS(ns, 'circle');
@@ -537,7 +559,10 @@ function renderQuickDiscussCircle() {
   el.quickNextSpeakerBtn.textContent = done
     ? 'All Players Spoke ✓'
     : (idx === ordered.length - 1 ? 'Finish Circle ✓' : 'Next Speaker →');
-  renderTurnCircle(el.quickTurnCircle, ordered, idx);
+  renderTurnCircle(el.quickTurnCircle, ordered, idx, (clickedIdx) => {
+    state.quick.turnIndex = clickedIdx;
+    renderQuickDiscussCircle();
+  });
 }
 
 el.quickStartBtn.addEventListener('click', startQuickGame);
@@ -557,6 +582,19 @@ el.quickNextPlayerBtn.addEventListener('click', () => {
     renderQuickDiscussCircle();
     showScreen('QUICK_DISCUSS');
   }
+});
+
+el.quickShuffleOrderBtn.addEventListener('click', () => {
+  const round = state.quick.round;
+  if (!round) return;
+  const arr = [...round.turnOrder];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  round.turnOrder = arr;
+  state.quick.turnIndex = 0;
+  renderQuickDiscussCircle();
 });
 
 el.quickNextSpeakerBtn.addEventListener('click', () => {
@@ -581,6 +619,7 @@ el.quickRevealAnswerBtn.addEventListener('click', () => {
   requestAnimationFrame(() => el.quickRevealBox.classList.add('visible'));
   el.quickRevealAnswerBtn.hidden = true;
   el.quickPlayAgainBtn.hidden = false;
+  launchConfetti();
 });
 
 el.quickPlayAgainBtn.addEventListener('click', startQuickGame);
@@ -678,6 +717,7 @@ function applyState(room, me) {
     el.revealCard.classList.remove('is-flipped');
     if (room.phase === 'RESULT') {
       triggerStagedResultReveal();
+      launchConfetti();
     }
   }
 
