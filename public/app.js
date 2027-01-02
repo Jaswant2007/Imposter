@@ -59,6 +59,8 @@ const el = {
   screenQuickPeek: document.getElementById('screenQuickPeek'),
   screenQuickDiscuss: document.getElementById('screenQuickDiscuss'),
   screenQuickReveal: document.getElementById('screenQuickReveal'),
+  screenQuickVerdict: document.getElementById('screenQuickVerdict'),
+  screenQuickCelebrate: document.getElementById('screenQuickCelebrate'),
   screenLobby: document.getElementById('screenLobby'),
   screenReveal: document.getElementById('screenReveal'),
   screenPlay: document.getElementById('screenPlay'),
@@ -124,6 +126,14 @@ const el = {
   quickResultWord: document.getElementById('quickResultWord'),
   quickResultCategory: document.getElementById('quickResultCategory'),
   goatedActions: document.getElementById('goatedActions'),
+  quickToVerdictBtn: document.getElementById('quickToVerdictBtn'),
+  quickVerdictYesBtn: document.getElementById('quickVerdictYesBtn'),
+  quickVerdictNoBtn: document.getElementById('quickVerdictNoBtn'),
+  celebrateCard: document.getElementById('celebrateCard'),
+  celebrateTrophy: document.getElementById('celebrateTrophy'),
+  celebrateBadge: document.getElementById('celebrateBadge'),
+  celebrateTitle: document.getElementById('celebrateTitle'),
+  celebrateSub: document.getElementById('celebrateSub'),
   quickPlayAgainBtn: document.getElementById('quickPlayAgainBtn'),
   quickEditPlayersBtn: document.getElementById('quickEditPlayersBtn'),
 
@@ -220,6 +230,8 @@ function showScreen(name) {
     QUICK_PEEK: el.screenQuickPeek,
     QUICK_DISCUSS: el.screenQuickDiscuss,
     QUICK_REVEAL: el.screenQuickReveal,
+    QUICK_VERDICT: el.screenQuickVerdict,
+    QUICK_CELEBRATE: el.screenQuickCelebrate,
     LOBBY: el.screenLobby,
     REVEAL: el.screenReveal,
     PLAY: el.screenPlay,
@@ -769,6 +781,29 @@ el.quickRevealAnswerBtn.addEventListener('click', () => {
   }, 2150));
 });
 
+function showQuickCelebration(imposterWon) {
+  el.celebrateCard.classList.remove('win-imposter', 'win-crew');
+  if (imposterWon) {
+    el.celebrateCard.classList.add('win-imposter');
+    el.celebrateTrophy.textContent = '🎭';
+    el.celebrateBadge.textContent = 'IMPOSTER VICTORY';
+    el.celebrateTitle.textContent = 'Imposters Win!';
+    el.celebrateSub.textContent = 'Outsmarted the entire room.';
+  } else {
+    el.celebrateCard.classList.add('win-crew');
+    el.celebrateTrophy.textContent = '🏆';
+    el.celebrateBadge.textContent = 'CREW VICTORY';
+    el.celebrateTitle.textContent = 'Crewmates Win!';
+    el.celebrateSub.textContent = 'Bluffers shut down cleanly.';
+  }
+  showScreen('QUICK_CELEBRATE');
+  launchConfetti(48);
+}
+
+el.quickToVerdictBtn.addEventListener('click', () => showScreen('QUICK_VERDICT'));
+el.quickVerdictYesBtn.addEventListener('click', () => showQuickCelebration(true));
+el.quickVerdictNoBtn.addEventListener('click', () => showQuickCelebration(false));
+
 el.quickPlayAgainBtn.addEventListener('click', startQuickGame);
 el.quickEditPlayersBtn.addEventListener('click', () => showScreen('HOME'));
 
@@ -901,7 +936,7 @@ function renderLobby(room, me) {
     const isReady = Boolean(selfPlayer?.ready);
     el.readyToggleBtn.textContent = isReady ? 'Cancel Ready' : "I'm Ready";
     el.readyToggleBtn.className = `btn btn-block ${isReady ? 'btn-secondary' : 'btn-primary'}`;
-    el.lobbyHelperText.textContent = 'Waiting for host to start the round.';
+    el.lobbyHelperText.textContent = 'Waiting for host...';
   }
 
   const s = room.settings || { imposterCount: 1, imposterGetsHint: true, imposterGetsCategory: true, imposterSeesTeammates: true };
@@ -980,11 +1015,11 @@ function renderVoting(room, me) {
   el.votedCountBadge.textContent = `${voting.votedCount} / ${voting.totalVoters}`;
   if (me.hasVoted) {
     const target = room.players.find((p) => p.id === me.myVoteTargetId);
-    el.votingInstruction.textContent = `Vote locked in for ${target ? target.name : 'player'}. Waiting for others...`;
+    el.votingInstruction.textContent = `Vote locked for ${target ? target.name : 'player'}.`;
     el.confirmVoteBtn.disabled = true;
     el.confirmVoteBtn.textContent = 'Vote Submitted';
   } else {
-    el.votingInstruction.textContent = 'Tap a player you suspect, then confirm your vote.';
+    el.votingInstruction.textContent = 'Pick a suspect, then confirm.';
     const picked = room.players.find((p) => p.id === state.selectedVoteId);
     el.confirmVoteBtn.disabled = !picked;
     el.confirmVoteBtn.textContent = picked ? `Confirm Vote for ${picked.name}` : 'Select a Player to Vote';
