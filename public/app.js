@@ -74,8 +74,12 @@ const el = {
   quickPeekProgressText: document.getElementById('quickPeekProgressText'),
   quickPeekPlayerName: document.getElementById('quickPeekPlayerName'),
   quickFlipCard: document.getElementById('quickFlipCard'),
+  quickFlipBack: document.getElementById('quickFlipBack'),
   quickRoleTag: document.getElementById('quickRoleTag'),
   quickWordDisplay: document.getElementById('quickWordDisplay'),
+  quickHintLine: document.getElementById('quickHintLine'),
+  quickCatLine: document.getElementById('quickCatLine'),
+  quickTeammateLine: document.getElementById('quickTeammateLine'),
   quickSubDisplay: document.getElementById('quickSubDisplay'),
   quickNextPlayerBtn: document.getElementById('quickNextPlayerBtn'),
   quickCancelBtn: document.getElementById('quickCancelBtn'),
@@ -119,8 +123,12 @@ const el = {
   revealTimer: document.getElementById('revealTimer'),
   revealProgress: document.getElementById('revealProgress'),
   revealCard: document.getElementById('revealCard'),
+  revealFlipBack: document.getElementById('revealFlipBack'),
   revealRoleTag: document.getElementById('revealRoleTag'),
   revealWordDisplay: document.getElementById('revealWordDisplay'),
+  revealHintLine: document.getElementById('revealHintLine'),
+  revealCatLine: document.getElementById('revealCatLine'),
+  revealTeammateLine: document.getElementById('revealTeammateLine'),
   revealSubDisplay: document.getElementById('revealSubDisplay'),
   skipRevealBtn: document.getElementById('skipRevealBtn'),
 
@@ -515,6 +523,57 @@ async function startQuickGame() {
   }
 }
 
+function populateRoleCard({
+  backEl, roleTagEl, wordEl, hintEl, catEl, teammateEl, subEl,
+  isImposter, word, hint, category, teammates
+}) {
+  backEl.classList.toggle('is-imposter', isImposter);
+  hintEl.hidden = true;
+  catEl.hidden = true;
+  teammateEl.hidden = true;
+  subEl.hidden = true;
+
+  if (isImposter) {
+    roleTagEl.textContent = 'IMPOSTER';
+    wordEl.textContent = 'You are Imposter!';
+    if (hint) {
+      hintEl.innerHTML = '';
+      const b = document.createElement('strong');
+      b.textContent = 'Hint: ';
+      hintEl.append(b, document.createTextNode(hint));
+      hintEl.hidden = false;
+    }
+    if (category) {
+      catEl.innerHTML = '';
+      const b = document.createElement('strong');
+      b.textContent = 'Category: ';
+      catEl.append(b, document.createTextNode(category));
+      catEl.hidden = false;
+    }
+    if (teammates && teammates.length) {
+      teammateEl.textContent = `Teammate(s): ${teammates.join(', ')}`;
+      teammateEl.hidden = false;
+    }
+    if (!hint && !category && (!teammates || !teammates.length)) {
+      subEl.textContent = 'Blend in and guess the word!';
+      subEl.hidden = false;
+    }
+  } else {
+    roleTagEl.textContent = 'CREWMATE';
+    wordEl.textContent = word || '---';
+    if (category) {
+      catEl.innerHTML = '';
+      const b = document.createElement('strong');
+      b.textContent = 'Category: ';
+      catEl.append(b, document.createTextNode(category));
+      catEl.hidden = false;
+    } else {
+      subEl.textContent = 'Give a subtle clue!';
+      subEl.hidden = false;
+    }
+  }
+}
+
 function renderQuickPeek() {
   const round = state.quick.round;
   const idx = state.quick.peekIndex;
@@ -523,22 +582,24 @@ function renderQuickPeek() {
   el.quickPeekProgressText.textContent = `${idx + 1} / ${round.players.length}`;
   el.quickPeekPlayerName.textContent = player.name;
 
-  if (player.isImposter) {
-    el.quickRoleTag.textContent = 'IMPOSTER';
-    el.quickWordDisplay.textContent = 'BLUFF!';
-    const parts = [];
-    if (round.hint) parts.push(`Hint: ${round.hint}`);
-    if (round.imposterGetsCategory) parts.push(`Category: ${round.category}`);
-    if (round.imposterSeesTeammates) {
-      const mates = round.players.filter((p) => p.isImposter && p.id !== player.id).map((p) => p.name);
-      if (mates.length) parts.push(`Teammate(s): ${mates.join(', ')}`);
-    }
-    el.quickSubDisplay.textContent = parts.length ? parts.join(' • ') : 'You do not know the secret word. Blend in!';
-  } else {
-    el.quickRoleTag.textContent = 'CREWMATE';
-    el.quickWordDisplay.textContent = round.word;
-    el.quickSubDisplay.textContent = `Category: ${round.category}`;
-  }
+  const mates = player.isImposter && round.imposterSeesTeammates
+    ? round.players.filter((p) => p.isImposter && p.id !== player.id).map((p) => p.name)
+    : [];
+
+  populateRoleCard({
+    backEl: el.quickFlipBack,
+    roleTagEl: el.quickRoleTag,
+    wordEl: el.quickWordDisplay,
+    hintEl: el.quickHintLine,
+    catEl: el.quickCatLine,
+    teammateEl: el.quickTeammateLine,
+    subEl: el.quickSubDisplay,
+    isImposter: player.isImposter,
+    word: round.word,
+    hint: round.hint,
+    category: player.isImposter ? (round.imposterGetsCategory ? round.category : null) : round.category,
+    teammates: mates
+  });
 
   el.quickNextPlayerBtn.textContent = idx + 1 < round.players.length
     ? 'I Peeked — Next Player'
@@ -818,19 +879,20 @@ function renderReveal(room, me) {
   const isHost = room.hostId === me.playerId;
   el.skipRevealBtn.hidden = !isHost;
 
-  if (me.role === 'IMPOSTER') {
-    el.revealRoleTag.textContent = 'IMPOSTER';
-    el.revealWordDisplay.textContent = 'BLUFF!';
-    const parts = [];
-    if (me.wordHint) parts.push(`Hint: ${me.wordHint}`);
-    if (me.wordCategory) parts.push(`Category: ${me.wordCategory}`);
-    if (me.teammates && me.teammates.length) parts.push(`Teammate(s): ${me.teammates.join(', ')}`);
-    el.revealSubDisplay.textContent = parts.length ? parts.join(' • ') : 'You do not know the secret word. Blend in!';
-  } else {
-    el.revealRoleTag.textContent = 'CREWMATE';
-    el.revealWordDisplay.textContent = me.word || '---';
-    el.revealSubDisplay.textContent = me.wordCategory ? `Category: ${me.wordCategory}` : 'Give a subtle clue!';
-  }
+  populateRoleCard({
+    backEl: el.revealFlipBack,
+    roleTagEl: el.revealRoleTag,
+    wordEl: el.revealWordDisplay,
+    hintEl: el.revealHintLine,
+    catEl: el.revealCatLine,
+    teammateEl: el.revealTeammateLine,
+    subEl: el.revealSubDisplay,
+    isImposter: me.role === 'IMPOSTER',
+    word: me.word,
+    hint: me.wordHint,
+    category: me.wordCategory,
+    teammates: me.teammates
+  });
 }
 
 function renderPlay(room, me) {
