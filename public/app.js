@@ -99,6 +99,7 @@ const state = {
     turnIndex: 0,
     recentWordKeys: [],
     lastImposterNames: [],
+    crewStreak: 0,
     settings: {
       imposterCount: 1,
       imposterGetsHint: true,
@@ -216,6 +217,8 @@ const el = {
   celebrateBadge: document.getElementById('celebrateBadge'),
   celebrateTitle: document.getElementById('celebrateTitle'),
   celebrateSub: document.getElementById('celebrateSub'),
+  celebrateStreakBadge: document.getElementById('celebrateStreakBadge'),
+  celebrateStreakText: document.getElementById('celebrateStreakText'),
   quickPlayAgainBtn: document.getElementById('quickPlayAgainBtn'),
   quickEditPlayersBtn: document.getElementById('quickEditPlayersBtn'),
 
@@ -894,23 +897,33 @@ el.quickRevealAnswerBtn.addEventListener('click', () => {
 function showQuickCelebration(imposterWon) {
   el.celebrateCard.classList.remove('win-imposter', 'win-crew');
   if (imposterWon) {
+    state.quick.crewStreak = 0;
     el.celebrateCard.classList.add('win-imposter');
     el.celebrateTrophy.textContent = '🎭';
     el.celebrateBadge.textContent = 'IMPOSTER VICTORY';
     el.celebrateTitle.textContent = 'Imposters Win!';
     el.celebrateSub.textContent = 'Outsmarted the room.';
+    el.celebrateStreakBadge.hidden = true;
   } else {
+    state.quick.crewStreak += 1;
+    const streak = state.quick.crewStreak;
     el.celebrateCard.classList.add('win-crew');
-    el.celebrateTrophy.textContent = '🏆';
+    el.celebrateTrophy.textContent = streak >= 3 ? '👑' : '🏆';
     el.celebrateBadge.textContent = 'CREW VICTORY';
     el.celebrateTitle.textContent = 'Crewmates Win!';
-    el.celebrateSub.textContent = 'Bluffers shut down.';
+    el.celebrateSub.textContent = streak >= 3
+      ? 'Unstoppable crew!'
+      : (streak === 2 ? 'Back-to-back dubs!' : 'Bluffers shut down.');
+    el.celebrateStreakText.textContent = `${streak} Win Streak`;
+    el.celebrateStreakBadge.hidden = false;
   }
   sfx.win(imposterWon);
   vibrate([20, 40, 30]);
   showScreen('QUICK_CELEBRATE');
-  launchConfetti(54);
-  setTimeout(() => launchConfetti(32), 350);
+  launchConfetti(imposterWon ? 40 : 64);
+  if (!imposterWon) {
+    setTimeout(() => launchConfetti(36), 320);
+  }
 }
 
 el.quickToVerdictBtn.addEventListener('click', () => showScreen('QUICK_VERDICT'));
