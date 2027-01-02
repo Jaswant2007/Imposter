@@ -1,12 +1,53 @@
 const TOKEN_KEY = 'imposter_session_token';
 
 const GOATED_ROASTS = [
-  'Bro really thought nobody noticed that nervous laugh.',
-  'Oscars are calling — best fake innocent face of the night.',
-  'Caught in 4K Ultra HD with zero alibi.',
-  'Suspicious from clue #1. Case closed!',
-  'Plot twist of the century — or was it obvious?'
+  'Master bluffer.',
+  'Smooth operator.',
+  'Almost got away.',
+  'Zero alibi.',
+  'Pure poker face.'
 ];
+
+// Lightweight Web Audio API sound effects (zero external assets, works offline)
+const sfx = (() => {
+  let ctx = null;
+  function getCtx() {
+    if (!ctx && (window.AudioContext || window.webkitAudioContext)) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      ctx = new AudioCtx();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  }
+  function tone(freq, dur, type = 'sine', gainVal = 0.08, delay = 0) {
+    const c = getCtx();
+    if (!c) return;
+    const now = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+  return {
+    pop: () => tone(520, 0.08, 'triangle', 0.07),
+    tick: () => tone(660, 0.06, 'sine', 0.05),
+    lock: () => { tone(440, 0.07, 'triangle', 0.07); tone(330, 0.09, 'triangle', 0.06, 0.05); },
+    decrypt: () => { tone(360, 0.09, 'sine', 0.06); tone(540, 0.09, 'sine', 0.06, 0.06); tone(760, 0.14, 'triangle', 0.08, 0.12); },
+    shuffle: () => { [320, 420, 520, 620].forEach((f, i) => tone(f, 0.05, 'triangle', 0.05, i * 0.04)); },
+    reveal: () => { tone(180, 0.25, 'sawtooth', 0.06); tone(260, 0.22, 'triangle', 0.07, 0.15); tone(490, 0.32, 'triangle', 0.09, 0.3); },
+    win: (imposterWon) => {
+      const notes = imposterWon ? [392, 466, 587, 784] : [523, 659, 784, 1046];
+      notes.forEach((f, i) => tone(f, 0.22, 'triangle', 0.09, i * 0.09));
+    }
+  };
+})();
 
 const state = {
   token: sessionStorage.getItem(TOKEN_KEY) || null,
@@ -58,6 +99,7 @@ const el = {
   screenQuickRoster: document.getElementById('screenQuickRoster'),
   screenQuickPeek: document.getElementById('screenQuickPeek'),
   screenQuickDiscuss: document.getElementById('screenQuickDiscuss'),
+  screenQuickRoundChoice: document.getElementById('screenQuickRoundChoice'),
   screenQuickReveal: document.getElementById('screenQuickReveal'),
   screenQuickVerdict: document.getElementById('screenQuickVerdict'),
   screenQuickCelebrate: document.getElementById('screenQuickCelebrate'),
@@ -113,6 +155,8 @@ const el = {
   quickTurnActiveName: document.getElementById('quickTurnActiveName'),
   quickTurnCircle: document.getElementById('quickTurnCircle'),
   quickShuffleOrderBtn: document.getElementById('quickShuffleOrderBtn'),
+  quickEndRoundBtn: document.getElementById('quickEndRoundBtn'),
+  quickAnotherRoundBtn: document.getElementById('quickAnotherRoundBtn'),
   quickRevealAnswerBtn: document.getElementById('quickRevealAnswerBtn'),
 
   goatedScanner: document.getElementById('goatedScanner'),
@@ -229,6 +273,7 @@ function showScreen(name) {
     QUICK_ROSTER: el.screenQuickRoster,
     QUICK_PEEK: el.screenQuickPeek,
     QUICK_DISCUSS: el.screenQuickDiscuss,
+    QUICK_ROUND_CHOICE: el.screenQuickRoundChoice,
     QUICK_REVEAL: el.screenQuickReveal,
     QUICK_VERDICT: el.screenQuickVerdict,
     QUICK_CELEBRATE: el.screenQuickCelebrate,
@@ -517,6 +562,7 @@ function addQuickPlayer() {
   state.quick.players.push(raw);
   el.quickNameInput.value = '';
   el.quickNameInput.focus();
+  sfx.pop();
   renderQuickPlayers();
 }
 
@@ -671,9 +717,11 @@ function openQuickPlayerCard(idx) {
 el.quickDecryptBtn.addEventListener('click', () => {
   el.quickVaultCard.classList.add('is-unlocked');
   el.quickGotItBtn.disabled = false;
+  sfx.decrypt();
 });
 
 el.quickGotItBtn.addEventListener('click', () => {
+  sfx.lock();
   el.quickVaultCard.classList.remove('is-unlocked');
   state.quick.viewedIndices.add(state.quick.activePlayerIdx);
   const total = state.quick.round?.players?.length || 0;
@@ -707,12 +755,13 @@ function renderQuickDiscussCircle() {
   el.quickTurnStatusLabel.textContent = idx === 0 ? 'START WITH' : 'CURRENT SPEAKER';
   el.quickTurnActiveName.textContent = ordered[idx]?.name || '---';
   renderTurnCircle(el.quickTurnCircle, ordered, idx, (clickedIdx) => {
+    sfx.tick();
     state.quick.turnIndex = clickedIdx;
     renderQuickDiscussCircle();
   });
 }
 
-el.quickShuffleOrderBtn.addEventListener('click', () => {
+function shuffleQuickTurnOrder() {
   const round = state.quick.round;
   if (!round) return;
   const arr = [...round.turnOrder];
@@ -722,10 +771,21 @@ el.quickShuffleOrderBtn.addEventListener('click', () => {
   }
   round.turnOrder = arr;
   state.quick.turnIndex = 0;
+  sfx.shuffle();
   renderQuickDiscussCircle();
+}
+
+el.quickShuffleOrderBtn.addEventListener('click', shuffleQuickTurnOrder);
+el.quickEndRoundBtn.addEventListener('click', () => {
+  sfx.pop();
+  showScreen('QUICK_ROUND_CHOICE');
+});
+el.quickAnotherRoundBtn.addEventListener('click', () => {
+  shuffleQuickTurnOrder();
+  showScreen('QUICK_DISCUSS');
 });
 
-// GOATED Funny Dramatic Reveal
+// Dramatic Reveal
 el.quickRevealAnswerBtn.addEventListener('click', () => {
   const round = state.quick.round;
   if (!round) return;
@@ -738,9 +798,9 @@ el.quickRevealAnswerBtn.addEventListener('click', () => {
   el.goatedWordCard.hidden = true;
   el.goatedActions.hidden = true;
 
-  el.goatedKicker.textContent = 'ANALYZING SUSPECTS...';
-  el.goatedHeadline.textContent = '🔍 Checking Alibis...';
-  el.goatedRoast.textContent = 'Sweat levels rising across the room...';
+  el.goatedKicker.textContent = 'ANALYZING...';
+  el.goatedHeadline.textContent = 'Checking Alibis';
+  el.goatedRoast.textContent = 'Stand by...';
 
   const imposters = round.players.filter((p) => p.isImposter).map((p) => p.name);
   el.quickResultImposter.textContent = imposters.join(', ') || '---';
@@ -748,13 +808,14 @@ el.quickRevealAnswerBtn.addEventListener('click', () => {
   el.quickResultWord.textContent = round.word;
   el.quickResultCategory.textContent = `Category: ${round.category}`;
 
+  sfx.reveal();
   showScreen('QUICK_REVEAL');
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) {
-    el.goatedKicker.textContent = 'VERDICT LOCKED';
-    el.goatedHeadline.textContent = '🚨 BUSTED!';
-    el.goatedRoast.textContent = 'No cap, the truth is out.';
+    el.goatedKicker.textContent = 'RESULT';
+    el.goatedHeadline.textContent = 'Imposter Revealed';
+    el.goatedRoast.textContent = 'Case closed.';
     el.goatedImposterCard.hidden = false;
     el.goatedWordCard.hidden = false;
     el.goatedActions.hidden = false;
@@ -762,23 +823,23 @@ el.quickRevealAnswerBtn.addEventListener('click', () => {
   }
 
   state.goatedTimers.push(setTimeout(() => {
-    el.goatedKicker.textContent = 'LIE DETECTOR SPIKE 📈';
-    el.goatedHeadline.textContent = '🚨 Wait a second...';
-    el.goatedRoast.textContent = 'Someone was bluffing the entire time!';
-  }, 650));
+    el.goatedKicker.textContent = 'MATCH FOUND';
+    el.goatedHeadline.textContent = 'Locking target...';
+    el.goatedRoast.textContent = 'Signal confirmed.';
+  }, 600));
 
   state.goatedTimers.push(setTimeout(() => {
-    el.goatedKicker.textContent = 'VERDICT LOCKED';
-    el.goatedHeadline.textContent = '🚨 BUSTED IN 4K!';
-    el.goatedRoast.textContent = 'The Oscar goes to...';
+    el.goatedKicker.textContent = 'RESULT';
+    el.goatedHeadline.textContent = 'Imposter Revealed';
+    el.goatedRoast.textContent = 'Case closed.';
     el.goatedImposterCard.hidden = false;
     launchConfetti(40);
-  }, 1400));
+  }, 1300));
 
   state.goatedTimers.push(setTimeout(() => {
     el.goatedWordCard.hidden = false;
     el.goatedActions.hidden = false;
-  }, 2150));
+  }, 2000));
 });
 
 function showQuickCelebration(imposterWon) {
@@ -788,16 +849,18 @@ function showQuickCelebration(imposterWon) {
     el.celebrateTrophy.textContent = '🎭';
     el.celebrateBadge.textContent = 'IMPOSTER VICTORY';
     el.celebrateTitle.textContent = 'Imposters Win!';
-    el.celebrateSub.textContent = 'Outsmarted the entire room.';
+    el.celebrateSub.textContent = 'Outsmarted the room.';
   } else {
     el.celebrateCard.classList.add('win-crew');
     el.celebrateTrophy.textContent = '🏆';
     el.celebrateBadge.textContent = 'CREW VICTORY';
     el.celebrateTitle.textContent = 'Crewmates Win!';
-    el.celebrateSub.textContent = 'Bluffers shut down cleanly.';
+    el.celebrateSub.textContent = 'Bluffers shut down.';
   }
+  sfx.win(imposterWon);
   showScreen('QUICK_CELEBRATE');
-  launchConfetti(48);
+  launchConfetti(54);
+  setTimeout(() => launchConfetti(32), 350);
 }
 
 el.quickToVerdictBtn.addEventListener('click', () => showScreen('QUICK_VERDICT'));
@@ -972,7 +1035,10 @@ function renderReveal(room, me) {
   });
 }
 
-el.onlineDecryptBtn.addEventListener('click', () => el.onlineVaultCard.classList.add('is-unlocked'));
+el.onlineDecryptBtn.addEventListener('click', () => {
+  el.onlineVaultCard.classList.add('is-unlocked');
+  sfx.decrypt();
+});
 
 function renderPlay(room, me) {
   const play = room.play || { clues: [], turnOrder: [], currentTurnIndex: 0 };
