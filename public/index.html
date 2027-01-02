@@ -10,7 +10,7 @@
   <title>Imposter — Word Game</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
@@ -211,10 +211,15 @@
               <div class="flip-title">HOLD TO PEEK</div>
               <div class="flip-sub">Release to hide before passing</div>
             </div>
-            <div class="flip-face flip-back">
+            <div class="flip-face flip-back" id="quickFlipBack">
               <div class="role-tag" id="quickRoleTag">ROLE</div>
               <div class="secret-word" id="quickWordDisplay">---</div>
-              <div class="flip-sub" id="quickSubDisplay">---</div>
+              <div class="reveal-details" id="quickDetails">
+                <div class="reveal-detail-line" id="quickHintLine" hidden></div>
+                <div class="reveal-detail-line" id="quickCatLine" hidden></div>
+                <div class="reveal-teammates-pill" id="quickTeammateLine" hidden></div>
+                <div class="flip-sub" id="quickSubDisplay" hidden></div>
+              </div>
             </div>
           </button>
         </div>
@@ -360,10 +365,15 @@
               <div class="flip-title">HOLD TO PEEK</div>
               <div class="flip-sub">Release to hide immediately</div>
             </div>
-            <div class="flip-face flip-back">
+            <div class="flip-face flip-back" id="revealFlipBack">
               <div class="role-tag" id="revealRoleTag">ROLE</div>
               <div class="secret-word" id="revealWordDisplay">---</div>
-              <div class="flip-sub" id="revealSubDisplay">---</div>
+              <div class="reveal-details" id="revealDetails">
+                <div class="reveal-detail-line" id="revealHintLine" hidden></div>
+                <div class="reveal-detail-line" id="revealCatLine" hidden></div>
+                <div class="reveal-teammates-pill" id="revealTeammateLine" hidden></div>
+                <div class="flip-sub" id="revealSubDisplay" hidden></div>
+              </div>
             </div>
           </button>
         </div>
