@@ -3,28 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#f6f1e7" />
+  <meta name="theme-color" content="#0b0e1d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Imposter" />
-  <title>Imposter — Word Party Game</title>
+  <title>Imposter — Word Game</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
   <!-- INTRO SPLASH POPUP -->
   <div class="splash-overlay" id="splashOverlay">
     <div class="splash-card">
-      <div class="splash-logo-wrap">
+      <div class="splash-emblem splash-logo-wrap">
         <img src="/icon.svg" alt="Imposter Spy Mask Logo" class="splash-logo-img" />
       </div>
-      <h1 class="splash-title">Imposter</h1>
-      <p class="splash-sub">Pass the phone, spot the bluffer.</p>
+      <h1 class="splash-title">IMPOSTER</h1>
+      <p class="splash-sub">One word. One liar. Find the bluff.</p>
     </div>
   </div>
 
@@ -34,7 +39,7 @@
     <header class="topbar" id="topbar" hidden>
       <div class="topbar-left">
         <img src="/icon.svg" alt="" class="brand-logo" aria-hidden="true" />
-        <span class="brand-title">Imposter</span>
+        <span class="brand-title">IMPOSTER</span>
         <span class="room-pill" id="headerRoomCode">----</span>
       </div>
       <div class="topbar-right">
@@ -55,16 +60,16 @@
 
     <div class="loading-overlay" id="loadingOverlay" hidden>
       <div class="spinner" aria-hidden="true"></div>
-      <p id="loadingText">Loading...</p>
+      <p id="loadingText">Connecting...</p>
     </div>
 
     <main class="main-content">
-      <!-- HOME SCREEN: STEP 1 ADD PLAYERS -->
+      <!-- HOME SCREEN (DEFAULT: ADD NAMES & PLAY IMMEDIATELY) -->
       <section class="screen" id="screenHome">
         <div class="hero">
-          <div class="hero-badge">TABLETOP EDITION • C BST</div>
-          <h1 class="display-title">Imposter</h1>
-          <p class="subtitle">Add your friends below, pick your rules, and start playing.</p>
+          <div class="hero-badge">C BST ENGINE • 12 CATEGORIES</div>
+          <h1 class="display-title">IMPOSTER</h1>
+          <p class="subtitle">Add your players and start in seconds—or play online with a room code.</p>
         </div>
 
         <div class="mode-tabs" role="tablist" aria-label="Game Mode">
@@ -76,12 +81,12 @@
           </button>
         </div>
 
-        <!-- PASS & PLAY STEP 1: ADD PLAYERS -->
+        <!-- PASS & PLAY PANEL (DEFAULT) -->
         <div class="mode-panel" id="panelQuickPlay">
           <div class="card card-interactive">
             <div class="row-between" style="margin-bottom:10px">
-              <label class="field-label" for="quickNameInput" style="margin:0">Who's Playing?</label>
-              <span class="count-pill" id="quickCountBadge">0 / 24</span>
+              <label class="field-label" for="quickNameInput" style="margin:0">Add Players</label>
+              <span class="count-pill" id="quickCountBadge">0 / 12</span>
             </div>
             <div class="join-row">
               <input
@@ -90,20 +95,57 @@
                 type="text"
                 maxlength="20"
                 autocomplete="off"
-                placeholder="Type a name..."
+                placeholder="Enter player name..."
               />
               <button type="button" class="btn btn-primary" id="quickAddBtn">Add</button>
             </div>
 
             <ul class="chip-grid" id="quickPlayerList"></ul>
             <p class="muted-hint" id="quickEmptyHint" style="margin-top:10px">
-              Add at least 3 players to continue to Game Settings.
+              Add at least 3 players on this phone to play.
             </p>
           </div>
 
-          <button type="button" class="btn btn-primary btn-lg btn-block" id="quickToSettingsBtn" disabled>
-            Continue to Game Settings →
+          <div class="card">
+            <label class="field-label" for="quickCategorySelect">Word Category</label>
+            <select id="quickCategorySelect" class="input">
+              <option value="All">All Categories</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-lg btn-block" id="quickStartBtn" disabled>
+            Start Game (Need 3+ Players)
           </button>
+
+          <div class="card settings-card">
+            <h2 class="section-title" style="margin-bottom:12px">Game Settings</h2>
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">Imposters</div>
+                <div class="muted-hint" id="quickImposterMaxHint">1 imposter</div>
+              </div>
+              <div class="stepper">
+                <button type="button" class="stepper-btn" id="quickImpMinus" aria-label="Decrease imposters">−</button>
+                <span class="stepper-val" id="quickImpCount">1</span>
+                <button type="button" class="stepper-btn" id="quickImpPlus" aria-label="Increase imposters">+</button>
+              </div>
+            </div>
+            <label class="setting-row toggle-row">
+              <span>Imposter gets hint</span>
+              <input type="checkbox" class="toggle-input" id="quickSettingHint" checked />
+              <span class="toggle-pill" aria-hidden="true"></span>
+            </label>
+            <label class="setting-row toggle-row">
+              <span>Imposter gets category</span>
+              <input type="checkbox" class="toggle-input" id="quickSettingCat" checked />
+              <span class="toggle-pill" aria-hidden="true"></span>
+            </label>
+            <label class="setting-row toggle-row">
+              <span>Imposter sees teammates</span>
+              <input type="checkbox" class="toggle-input" id="quickSettingTeam" checked />
+              <span class="toggle-pill" aria-hidden="true"></span>
+            </label>
+          </div>
         </div>
 
         <!-- OPTIONAL ONLINE ROOM PANEL -->
@@ -139,126 +181,68 @@
               <button type="button" class="btn btn-secondary" id="joinRoomBtn">Join</button>
             </div>
             <p class="muted-hint" style="margin-top:10px">
-              All phones must open this exact website URL to join the same room.
+              Both phones must open the same website URL to join the same room.
             </p>
           </div>
         </div>
       </section>
 
-      <!-- PASS & PLAY STEP 2: GAME SETTINGS SCREEN -->
-      <section class="screen" id="screenQuickSettings" hidden>
-        <div class="phase-header">
-          <span class="phase-pill">GAME SETTINGS</span>
-          <span class="timer-pill" id="quickSettingsPlayerSummary">3 Players</span>
-        </div>
-
-        <div class="card">
-          <label class="field-label">Pick Word Category</label>
-          <div class="category-pills" id="quickCategoryPills"></div>
-        </div>
-
-        <div class="card settings-card">
-          <div class="setting-row">
-            <div>
-              <div class="setting-title">Number of Imposters</div>
-              <div class="muted-hint" id="quickImposterMaxHint">1 imposter (independent of players)</div>
-            </div>
-            <div class="stepper">
-              <button type="button" class="stepper-btn" id="quickImpMinus" aria-label="Decrease imposters">−</button>
-              <span class="stepper-val" id="quickImpCount">1</span>
-              <button type="button" class="stepper-btn" id="quickImpPlus" aria-label="Increase imposters">+</button>
-            </div>
-          </div>
-
-          <div class="setting-row">
-            <span class="setting-title">Imposter gets hint</span>
-            <div class="yesno-group" id="quickHintGroup">
-              <button type="button" class="yesno-btn yes active" data-val="true">Yes</button>
-              <button type="button" class="yesno-btn no" data-val="false">No</button>
-            </div>
-          </div>
-
-          <div class="setting-row">
-            <span class="setting-title">Imposter gets category</span>
-            <div class="yesno-group" id="quickCatGroup">
-              <button type="button" class="yesno-btn yes active" data-val="true">Yes</button>
-              <button type="button" class="yesno-btn no" data-val="false">No</button>
-            </div>
-          </div>
-
-          <div class="setting-row">
-            <span class="setting-title">Imposter sees teammates</span>
-            <div class="yesno-group" id="quickTeamGroup">
-              <button type="button" class="yesno-btn yes active" data-val="true">Yes</button>
-              <button type="button" class="yesno-btn no" data-val="false">No</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="sticky-actions">
-          <button type="button" class="btn btn-primary btn-lg btn-block" id="quickStartBtn">
-            Start Game
-          </button>
-          <button type="button" class="btn btn-ghost btn-block" id="quickBackToPlayersBtn">
-            ← Edit Players
-          </button>
-        </div>
-      </section>
-
-      <!-- PASS & PLAY: UNSEAL CARD SCREEN -->
+      <!-- PASS & PLAY: PEEK SCREEN -->
       <section class="screen" id="screenQuickPeek" hidden>
         <div class="phase-header">
           <span class="phase-pill">PASS &amp; PLAY</span>
           <span class="timer-pill" id="quickPeekProgressText">1 / 3</span>
         </div>
 
-        <div class="turn-banner is-mine" id="quickHandoverBanner">
-          <div class="turn-label">HAND PHONE TO</div>
+        <div class="turn-banner is-mine">
+          <div class="turn-label">PASS PHONE TO</div>
           <div class="turn-name" id="quickPeekPlayerName">---</div>
         </div>
 
-        <div class="seal-card" id="quickSealCard">
-          <div class="seal-content" id="quickSealContent">
-            <div class="role-tag" id="quickRoleTag">ROLE</div>
-            <img id="quickWordImage" class="word-art-img" src="" alt="" hidden />
-            <div class="secret-word" id="quickWordDisplay">---</div>
-            <div class="reveal-details" id="quickDetails">
-              <div class="reveal-detail-line" id="quickHintLine" hidden></div>
-              <div class="reveal-detail-line" id="quickCatLine" hidden></div>
-              <div class="reveal-teammates-pill" id="quickTeammateLine" hidden></div>
-              <div class="flip-sub" id="quickSubDisplay" hidden></div>
+        <div class="flip-scene">
+          <button
+            type="button"
+            class="flip-card"
+            id="quickFlipCard"
+            aria-label="Hold to reveal your role"
+          >
+            <div class="flip-face flip-front">
+              <div class="card-emblem">?</div>
+              <div class="flip-title">HOLD TO PEEK</div>
+              <div class="flip-sub">Release to hide before passing</div>
             </div>
-            <button type="button" class="btn btn-ghost btn-sm" id="quickHideCoverBtn" style="margin-top:12px">
-              Cover Card
-            </button>
-          </div>
-
-          <button type="button" class="seal-cover" id="quickSealCover" aria-label="Tap to unseal your card">
-            <div class="wax-seal">OPEN</div>
-            <div class="flip-title">Tap to Unseal Your Card</div>
-            <div class="flip-sub">Make sure only you are looking</div>
+            <div class="flip-face flip-back" id="quickFlipBack">
+              <div class="role-tag" id="quickRoleTag">ROLE</div>
+              <div class="secret-word" id="quickWordDisplay">---</div>
+              <div class="reveal-details" id="quickDetails">
+                <div class="reveal-detail-line" id="quickHintLine" hidden></div>
+                <div class="reveal-detail-line" id="quickCatLine" hidden></div>
+                <div class="reveal-teammates-pill" id="quickTeammateLine" hidden></div>
+                <div class="flip-sub" id="quickSubDisplay" hidden></div>
+              </div>
+            </div>
           </button>
         </div>
 
         <div class="sticky-actions">
-          <button type="button" class="btn btn-primary btn-lg btn-block" id="quickNextPlayerBtn" disabled>
-            Hide &amp; Pass to Next Player →
+          <button type="button" class="btn btn-primary btn-block" id="quickNextPlayerBtn">
+            I Peeked — Next Player
           </button>
           <button type="button" class="btn btn-ghost btn-block" id="quickCancelBtn">
-            Back to Settings
+            Back to Players
           </button>
         </div>
       </section>
 
-      <!-- PASS & PLAY: DISCUSS & TURN CIRCLE -->
+      <!-- PASS & PLAY: DISCUSS & REVEAL SCREEN -->
       <section class="screen" id="screenQuickDiscuss" hidden>
         <div class="phase-header">
-          <span class="phase-pill">TURN CIRCLE</span>
+          <span class="phase-pill">TURN ORDER</span>
           <span class="timer-pill" id="quickDiscussCategory">All</span>
         </div>
 
         <div class="card circle-card">
-          <div class="turn-banner is-mine" style="margin-bottom:12px;width:100%">
+          <div class="turn-banner is-mine" style="margin-bottom:12px">
             <div class="turn-label" id="quickTurnStatusLabel">START WITH</div>
             <div class="turn-name" id="quickTurnActiveName">---</div>
           </div>
@@ -313,7 +297,7 @@
 
         <div class="card">
           <div class="row-between" style="margin-bottom:12px">
-            <h2 class="section-title">Players <span id="playerCountBadge" class="count-pill">0/24</span></h2>
+            <h2 class="section-title">Players <span id="playerCountBadge" class="count-pill">0/12</span></h2>
             <span class="muted-hint">Min 3 to start</span>
           </div>
           <ul class="player-list" id="lobbyPlayerList"></ul>
@@ -326,7 +310,7 @@
         </div>
 
         <div class="card settings-card" id="lobbySettingsCard">
-          <div class="row-between" style="margin-bottom:8px">
+          <div class="row-between" style="margin-bottom:12px">
             <h2 class="section-title">Game Settings</h2>
             <span class="muted-hint" id="lobbySettingsReadonly" hidden>Host controls</span>
           </div>
@@ -341,27 +325,21 @@
               <button type="button" class="stepper-btn" id="lobbyImpPlus" aria-label="Increase imposters">+</button>
             </div>
           </div>
-          <div class="setting-row">
-            <span class="setting-title">Imposter gets hint</span>
-            <div class="yesno-group" id="lobbyHintGroup">
-              <button type="button" class="yesno-btn yes active" data-val="true">Yes</button>
-              <button type="button" class="yesno-btn no" data-val="false">No</button>
-            </div>
-          </div>
-          <div class="setting-row">
-            <span class="setting-title">Imposter gets category</span>
-            <div class="yesno-group" id="lobbyCatGroup">
-              <button type="button" class="yesno-btn yes active" data-val="true">Yes</button>
-              <button type="button" class="yesno-btn no" data-val="false">No</button>
-            </div>
-          </div>
-          <div class="setting-row">
-            <span class="setting-title">Imposter sees teammates</span>
-            <div class="yesno-group" id="lobbyTeamGroup">
-              <button type="button" class="yesno-btn yes active" data-val="true">Yes</button>
-              <button type="button" class="yesno-btn no" data-val="false">No</button>
-            </div>
-          </div>
+          <label class="setting-row toggle-row">
+            <span>Imposter gets hint</span>
+            <input type="checkbox" class="toggle-input" id="lobbySettingHint" checked />
+            <span class="toggle-pill" aria-hidden="true"></span>
+          </label>
+          <label class="setting-row toggle-row">
+            <span>Imposter gets category</span>
+            <input type="checkbox" class="toggle-input" id="lobbySettingCat" checked />
+            <span class="toggle-pill" aria-hidden="true"></span>
+          </label>
+          <label class="setting-row toggle-row">
+            <span>Imposter sees teammates</span>
+            <input type="checkbox" class="toggle-input" id="lobbySettingTeam" checked />
+            <span class="toggle-pill" aria-hidden="true"></span>
+          </label>
         </div>
       </section>
 
@@ -373,34 +351,36 @@
         </div>
         <div class="progress-track"><div class="progress-fill" id="revealProgress"></div></div>
 
-        <p class="instruction-text">Tap to unseal your role card privately, then cover it when done.</p>
+        <p class="instruction-text">Make sure nobody is looking at your screen, then press and hold the card.</p>
 
-        <div class="seal-card" id="onlineSealCard">
-          <div class="seal-content" id="revealFlipBack">
-            <div class="role-tag" id="revealRoleTag">ROLE</div>
-            <img id="revealWordImage" class="word-art-img" src="" alt="" hidden />
-            <div class="secret-word" id="revealWordDisplay">---</div>
-            <div class="reveal-details" id="revealDetails">
-              <div class="reveal-detail-line" id="revealHintLine" hidden></div>
-              <div class="reveal-detail-line" id="revealCatLine" hidden></div>
-              <div class="reveal-teammates-pill" id="revealTeammateLine" hidden></div>
-              <div class="flip-sub" id="revealSubDisplay" hidden></div>
+        <div class="flip-scene">
+          <button
+            type="button"
+            class="flip-card"
+            id="revealCard"
+            aria-label="Hold to reveal your role"
+          >
+            <div class="flip-face flip-front">
+              <div class="card-emblem">?</div>
+              <div class="flip-title">HOLD TO PEEK</div>
+              <div class="flip-sub">Release to hide immediately</div>
             </div>
-            <button type="button" class="btn btn-ghost btn-sm" id="onlineHideCoverBtn" style="margin-top:12px">
-              Cover Card
-            </button>
-          </div>
-
-          <button type="button" class="seal-cover" id="onlineSealCover" aria-label="Tap to unseal your card">
-            <div class="wax-seal">OPEN</div>
-            <div class="flip-title">Tap to Unseal Your Card</div>
-            <div class="flip-sub">Make sure only you are looking</div>
+            <div class="flip-face flip-back" id="revealFlipBack">
+              <div class="role-tag" id="revealRoleTag">ROLE</div>
+              <div class="secret-word" id="revealWordDisplay">---</div>
+              <div class="reveal-details" id="revealDetails">
+                <div class="reveal-detail-line" id="revealHintLine" hidden></div>
+                <div class="reveal-detail-line" id="revealCatLine" hidden></div>
+                <div class="reveal-teammates-pill" id="revealTeammateLine" hidden></div>
+                <div class="flip-sub" id="revealSubDisplay" hidden></div>
+              </div>
+            </div>
           </button>
         </div>
 
         <div class="sticky-actions">
           <button type="button" class="btn btn-secondary btn-block" id="skipRevealBtn" hidden>
-            Everyone Ready — Start Turns
+            Everyone Peeked — Start Turns
           </button>
         </div>
       </section>
@@ -479,7 +459,7 @@
 
         <div class="card reveal-stage" id="stageImposter">
           <div class="muted-label">THE IMPOSTER WAS</div>
-          <div class="reveal-big accent-coral" id="resultImposterName">---</div>
+          <div class="reveal-big" id="resultImposterName">---</div>
         </div>
 
         <div class="card reveal-stage" id="stageWord">

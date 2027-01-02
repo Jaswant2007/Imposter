@@ -14,7 +14,6 @@ const state = {
   resultTimers: [],
   quick: {
     players: [],
-    category: 'All',
     round: null,
     peekIndex: 0,
     turnIndex: 0,
@@ -44,7 +43,6 @@ const el = {
   loadingText: document.getElementById('loadingText'),
 
   screenHome: document.getElementById('screenHome'),
-  screenQuickSettings: document.getElementById('screenQuickSettings'),
   screenQuickPeek: document.getElementById('screenQuickPeek'),
   screenQuickDiscuss: document.getElementById('screenQuickDiscuss'),
   screenLobby: document.getElementById('screenLobby'),
@@ -63,29 +61,21 @@ const el = {
   quickPlayerList: document.getElementById('quickPlayerList'),
   quickCountBadge: document.getElementById('quickCountBadge'),
   quickEmptyHint: document.getElementById('quickEmptyHint'),
-  quickToSettingsBtn: document.getElementById('quickToSettingsBtn'),
-
-  quickSettingsPlayerSummary: document.getElementById('quickSettingsPlayerSummary'),
-  quickCategoryPills: document.getElementById('quickCategoryPills'),
+  quickCategorySelect: document.getElementById('quickCategorySelect'),
+  quickStartBtn: document.getElementById('quickStartBtn'),
   quickImposterMaxHint: document.getElementById('quickImposterMaxHint'),
   quickImpMinus: document.getElementById('quickImpMinus'),
   quickImpPlus: document.getElementById('quickImpPlus'),
   quickImpCount: document.getElementById('quickImpCount'),
-  quickHintGroup: document.getElementById('quickHintGroup'),
-  quickCatGroup: document.getElementById('quickCatGroup'),
-  quickTeamGroup: document.getElementById('quickTeamGroup'),
-  quickStartBtn: document.getElementById('quickStartBtn'),
-  quickBackToPlayersBtn: document.getElementById('quickBackToPlayersBtn'),
+  quickSettingHint: document.getElementById('quickSettingHint'),
+  quickSettingCat: document.getElementById('quickSettingCat'),
+  quickSettingTeam: document.getElementById('quickSettingTeam'),
 
   quickPeekProgressText: document.getElementById('quickPeekProgressText'),
-  quickHandoverBanner: document.getElementById('quickHandoverBanner'),
   quickPeekPlayerName: document.getElementById('quickPeekPlayerName'),
-  quickSealCard: document.getElementById('quickSealCard'),
-  quickSealContent: document.getElementById('quickSealContent'),
-  quickSealCover: document.getElementById('quickSealCover'),
-  quickHideCoverBtn: document.getElementById('quickHideCoverBtn'),
+  quickFlipCard: document.getElementById('quickFlipCard'),
+  quickFlipBack: document.getElementById('quickFlipBack'),
   quickRoleTag: document.getElementById('quickRoleTag'),
-  quickWordImage: document.getElementById('quickWordImage'),
   quickWordDisplay: document.getElementById('quickWordDisplay'),
   quickHintLine: document.getElementById('quickHintLine'),
   quickCatLine: document.getElementById('quickCatLine'),
@@ -126,18 +116,15 @@ const el = {
   lobbyImpMinus: document.getElementById('lobbyImpMinus'),
   lobbyImpPlus: document.getElementById('lobbyImpPlus'),
   lobbyImpCount: document.getElementById('lobbyImpCount'),
-  lobbyHintGroup: document.getElementById('lobbyHintGroup'),
-  lobbyCatGroup: document.getElementById('lobbyCatGroup'),
-  lobbyTeamGroup: document.getElementById('lobbyTeamGroup'),
+  lobbySettingHint: document.getElementById('lobbySettingHint'),
+  lobbySettingCat: document.getElementById('lobbySettingCat'),
+  lobbySettingTeam: document.getElementById('lobbySettingTeam'),
 
   revealTimer: document.getElementById('revealTimer'),
   revealProgress: document.getElementById('revealProgress'),
-  onlineSealCard: document.getElementById('onlineSealCard'),
-  onlineSealCover: document.getElementById('onlineSealCover'),
-  onlineHideCoverBtn: document.getElementById('onlineHideCoverBtn'),
+  revealCard: document.getElementById('revealCard'),
   revealFlipBack: document.getElementById('revealFlipBack'),
   revealRoleTag: document.getElementById('revealRoleTag'),
-  revealWordImage: document.getElementById('revealWordImage'),
   revealWordDisplay: document.getElementById('revealWordDisplay'),
   revealHintLine: document.getElementById('revealHintLine'),
   revealCatLine: document.getElementById('revealCatLine'),
@@ -198,7 +185,6 @@ function setConnectionStatus(online) {
 function showScreen(name) {
   const map = {
     HOME: el.screenHome,
-    QUICK_SETTINGS: el.screenQuickSettings,
     QUICK_PEEK: el.screenQuickPeek,
     QUICK_DISCUSS: el.screenQuickDiscuss,
     LOBBY: el.screenLobby,
@@ -221,7 +207,9 @@ function dismissSplash(immediate = false) {
     return;
   }
   el.splashOverlay.classList.add('is-leaving');
-  setTimeout(() => { el.splashOverlay.hidden = true; }, 320);
+  setTimeout(() => {
+    el.splashOverlay.hidden = true;
+  }, 360);
 }
 
 el.splashOverlay.addEventListener('click', () => dismissSplash(false));
@@ -239,10 +227,14 @@ function setHomeMode(mode) {
 el.tabQuickPlay.addEventListener('click', () => setHomeMode('quick'));
 el.tabOnlineRoom.addEventListener('click', () => setHomeMode('online'));
 
+function maxImpostersFor(count) {
+  return Math.max(1, Math.min(3, Math.floor((Math.max(3, count) - 1) / 2)));
+}
+
 function launchConfetti() {
   if (!el.confettiLayer) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const colors = ['#246a52', '#d94b38', '#e09f3e', '#3b7a9e', '#6e6357'];
+  const colors = ['#6c63ff', '#2ec4b6', '#ff4d6d', '#ffb703', '#f4f6ff'];
   for (let i = 0; i < 28; i++) {
     const piece = document.createElement('div');
     piece.className = 'confetti-piece';
@@ -253,25 +245,6 @@ function launchConfetti() {
     el.confettiLayer.appendChild(piece);
     setTimeout(() => piece.remove(), 2200);
   }
-}
-
-function syncYesNoGroup(groupEl, value, disabled = false) {
-  groupEl.querySelectorAll('.yesno-btn').forEach((btn) => {
-    const btnVal = btn.dataset.val === 'true';
-    btn.classList.toggle('active', btnVal === Boolean(value));
-    btn.disabled = disabled;
-  });
-}
-
-function wireYesNoGroup(groupEl, onChange) {
-  groupEl.querySelectorAll('.yesno-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (btn.disabled) return;
-      const val = btn.dataset.val === 'true';
-      syncYesNoGroup(groupEl, val, false);
-      onChange(val);
-    });
-  });
 }
 
 function renderTurnCircle(svgEl, orderedPlayers, activeIndex, onNodeClick = null) {
@@ -295,17 +268,18 @@ function renderTurnCircle(svgEl, orderedPlayers, activeIndex, onNodeClick = null
   marker.setAttribute('orient', 'auto-start-reverse');
   const arrowPath = document.createElementNS(ns, 'path');
   arrowPath.setAttribute('d', 'M 0 1 L 8 5 L 0 9 z');
-  arrowPath.setAttribute('fill', '#6e6357');
+  arrowPath.setAttribute('fill', 'rgba(154, 164, 199, 0.7)');
   marker.appendChild(arrowPath);
   defs.appendChild(marker);
   svgEl.appendChild(defs);
 
+  // Outer guide ring
   const ring = document.createElementNS(ns, 'circle');
   ring.setAttribute('cx', cx);
   ring.setAttribute('cy', cy);
   ring.setAttribute('r', radius);
   ring.setAttribute('fill', 'none');
-  ring.setAttribute('stroke', '#ddd2be');
+  ring.setAttribute('stroke', 'rgba(255,255,255,0.08)');
   ring.setAttribute('stroke-width', '2');
   ring.setAttribute('stroke-dasharray', '5 5');
   svgEl.appendChild(ring);
@@ -319,6 +293,7 @@ function renderTurnCircle(svgEl, orderedPlayers, activeIndex, onNodeClick = null
     };
   });
 
+  // Directional connectors from Start -> Pass -> Finish
   for (let i = 0; i < n - 1; i++) {
     const a = coords[i];
     const b = coords[i + 1];
@@ -326,24 +301,30 @@ function renderTurnCircle(svgEl, orderedPlayers, activeIndex, onNodeClick = null
     const dy = b.y - a.y;
     const dist = Math.hypot(dx, dy) || 1;
     const pad = 26;
+    const x1 = a.x + (dx / dist) * pad;
+    const y1 = a.y + (dy / dist) * pad;
+    const x2 = b.x - (dx / dist) * pad;
+    const y2 = b.y - (dy / dist) * pad;
+
     const line = document.createElementNS(ns, 'line');
-    line.setAttribute('x1', a.x + (dx / dist) * pad);
-    line.setAttribute('y1', a.y + (dy / dist) * pad);
-    line.setAttribute('x2', b.x - (dx / dist) * pad);
-    line.setAttribute('y2', b.y - (dy / dist) * pad);
-    line.setAttribute('stroke', i < activeIndex ? '#246a52' : '#b7ab98');
+    line.setAttribute('x1', x1);
+    line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2);
+    line.setAttribute('y2', y2);
+    line.setAttribute('stroke', i < activeIndex ? '#2ec4b6' : 'rgba(154,164,199,0.5)');
     line.setAttribute('stroke-width', '2.5');
     line.setAttribute('marker-end', `url(#${svgEl.id}-arrow)`);
     svgEl.appendChild(line);
   }
 
+  // Center label
   const centerTop = document.createElementNS(ns, 'text');
   centerTop.setAttribute('x', cx);
   centerTop.setAttribute('y', cy - 4);
   centerTop.setAttribute('text-anchor', 'middle');
-  centerTop.setAttribute('fill', '#6e6357');
+  centerTop.setAttribute('fill', '#9aa4c7');
   centerTop.setAttribute('font-size', '11');
-  centerTop.setAttribute('font-weight', '800');
+  centerTop.setAttribute('font-weight', '700');
   centerTop.textContent = activeIndex >= n ? 'ALL DONE' : `TURN ${Math.min(activeIndex + 1, n)} OF ${n}`;
   svgEl.appendChild(centerTop);
 
@@ -351,12 +332,13 @@ function renderTurnCircle(svgEl, orderedPlayers, activeIndex, onNodeClick = null
   centerSub.setAttribute('x', cx);
   centerSub.setAttribute('y', cy + 14);
   centerSub.setAttribute('text-anchor', 'middle');
-  centerSub.setAttribute('fill', '#231f1b');
+  centerSub.setAttribute('fill', '#f4f6ff');
   centerSub.setAttribute('font-size', '13');
   centerSub.setAttribute('font-weight', '800');
   centerSub.textContent = activeIndex >= n ? 'Ready to Vote' : orderedPlayers[activeIndex]?.name || '';
   svgEl.appendChild(centerSub);
 
+  // Player nodes
   coords.forEach((p, idx) => {
     const isDone = idx < activeIndex;
     const isActive = idx === activeIndex;
@@ -372,7 +354,7 @@ function renderTurnCircle(svgEl, orderedPlayers, activeIndex, onNodeClick = null
       pulse.setAttribute('cy', p.y);
       pulse.setAttribute('r', '26');
       pulse.setAttribute('fill', 'none');
-      pulse.setAttribute('stroke', '#246a52');
+      pulse.setAttribute('stroke', '#2ec4b6');
       pulse.setAttribute('class', 'circle-node-active');
       g.appendChild(pulse);
     }
@@ -381,16 +363,16 @@ function renderTurnCircle(svgEl, orderedPlayers, activeIndex, onNodeClick = null
     circle.setAttribute('cx', p.x);
     circle.setAttribute('cy', p.y);
     circle.setAttribute('r', '21');
-    circle.setAttribute('fill', isActive ? '#246a52' : (isDone ? '#d8ebe3' : '#fffdf8'));
-    circle.setAttribute('stroke', isActive ? '#194d3b' : (isDone ? '#246a52' : '#cfc2ac'));
-    circle.setAttribute('stroke-width', '2.5');
+    circle.setAttribute('fill', isActive ? '#2ec4b6' : (isDone ? '#1f4e52' : '#1f2648'));
+    circle.setAttribute('stroke', isActive ? '#ffffff' : (isDone ? '#2ec4b6' : '#6c63ff'));
+    circle.setAttribute('stroke-width', '2');
     g.appendChild(circle);
 
     const num = document.createElementNS(ns, 'text');
     num.setAttribute('x', p.x);
     num.setAttribute('y', p.y + 4);
     num.setAttribute('text-anchor', 'middle');
-    num.setAttribute('fill', isActive ? '#ffffff' : (isDone ? '#194d3b' : '#231f1b'));
+    num.setAttribute('fill', isActive ? '#0b0e1d' : '#f4f6ff');
     num.setAttribute('font-size', '12');
     num.setAttribute('font-weight', '800');
     num.textContent = isDone ? '✓' : String(idx + 1);
@@ -400,9 +382,9 @@ function renderTurnCircle(svgEl, orderedPlayers, activeIndex, onNodeClick = null
     label.setAttribute('x', p.x);
     label.setAttribute('y', p.y + 34);
     label.setAttribute('text-anchor', 'middle');
-    label.setAttribute('fill', isActive ? '#246a52' : '#231f1b');
+    label.setAttribute('fill', isActive ? '#2ec4b6' : '#f4f6ff');
     label.setAttribute('font-size', '11');
-    label.setAttribute('font-weight', '800');
+    label.setAttribute('font-weight', '700');
     const shortName = p.name.length > 9 ? `${p.name.slice(0, 8)}…` : p.name;
     label.textContent = idx === 0 ? `▶ ${shortName}` : (idx === n - 1 ? `${shortName} 🏁` : shortName);
     g.appendChild(label);
@@ -411,78 +393,19 @@ function renderTurnCircle(svgEl, orderedPlayers, activeIndex, onNodeClick = null
   });
 }
 
-function populateRoleCard({
-  backEl, roleTagEl, wordEl, imgEl, hintEl, catEl, teammateEl, subEl,
-  isImposter, word, hint, category, teammates
-}) {
-  backEl.classList.toggle('is-imposter', isImposter);
-  hintEl.hidden = true;
-  catEl.hidden = true;
-  teammateEl.hidden = true;
-  subEl.hidden = true;
-
-  if (isImposter) {
-    imgEl.hidden = true;
-    imgEl.removeAttribute('src');
-    roleTagEl.textContent = 'IMPOSTER';
-    wordEl.textContent = 'You are Imposter!';
-    if (hint) {
-      hintEl.innerHTML = '';
-      const b = document.createElement('strong');
-      b.textContent = 'Hint: ';
-      hintEl.append(b, document.createTextNode(hint));
-      hintEl.hidden = false;
-    }
-    if (category) {
-      catEl.innerHTML = '';
-      const b = document.createElement('strong');
-      b.textContent = 'Category: ';
-      catEl.append(b, document.createTextNode(category));
-      catEl.hidden = false;
-    }
-    if (teammates && teammates.length) {
-      teammateEl.textContent = `Teammate(s): ${teammates.join(', ')}`;
-      teammateEl.hidden = false;
-    }
-    if (!hint && !category && (!teammates || !teammates.length)) {
-      subEl.textContent = 'Blend in and guess the word!';
-      subEl.hidden = false;
-    }
-  } else {
-    roleTagEl.textContent = 'CREWMATE';
-    wordEl.textContent = word || '---';
-    if (word) {
-      imgEl.src = `/api/word-image/${encodeURIComponent(word)}`;
-      imgEl.alt = word;
-      imgEl.hidden = false;
-    } else {
-      imgEl.hidden = true;
-    }
-    if (category) {
-      catEl.innerHTML = '';
-      const b = document.createElement('strong');
-      b.textContent = 'Category: ';
-      catEl.append(b, document.createTextNode(category));
-      catEl.hidden = false;
-    }
-  }
-}
-
-// --- Pass & Play Settings & Flow ---
 function updateQuickSettingsUI() {
-  const playerTotal = Math.max(3, state.quick.players.length);
-  if (state.quick.settings.imposterCount > playerTotal) {
-    state.quick.settings.imposterCount = playerTotal;
+  const maxImp = maxImpostersFor(state.quick.players.length);
+  if (state.quick.settings.imposterCount > maxImp) {
+    state.quick.settings.imposterCount = maxImp;
   }
   const c = state.quick.settings.imposterCount;
-  el.quickSettingsPlayerSummary.textContent = `${state.quick.players.length} Players`;
   el.quickImpCount.textContent = String(c);
-  el.quickImposterMaxHint.textContent = `${c} imposter${c > 1 ? 's' : ''} (any 1–${playerTotal})`;
+  el.quickImposterMaxHint.textContent = `${c} imposter${c > 1 ? 's' : ''} (max ${maxImp} for ${Math.max(3, state.quick.players.length)} players)`;
   el.quickImpMinus.disabled = c <= 1;
-  el.quickImpPlus.disabled = c >= playerTotal;
-  syncYesNoGroup(el.quickHintGroup, state.quick.settings.imposterGetsHint);
-  syncYesNoGroup(el.quickCatGroup, state.quick.settings.imposterGetsCategory);
-  syncYesNoGroup(el.quickTeamGroup, state.quick.settings.imposterSeesTeammates);
+  el.quickImpPlus.disabled = c >= maxImp;
+  el.quickSettingHint.checked = state.quick.settings.imposterGetsHint;
+  el.quickSettingCat.checked = state.quick.settings.imposterGetsCategory;
+  el.quickSettingTeam.checked = state.quick.settings.imposterSeesTeammates;
 }
 
 el.quickImpMinus.addEventListener('click', () => {
@@ -492,25 +415,32 @@ el.quickImpMinus.addEventListener('click', () => {
   }
 });
 el.quickImpPlus.addEventListener('click', () => {
-  const maxImp = Math.max(1, state.quick.players.length);
+  const maxImp = maxImpostersFor(state.quick.players.length);
   if (state.quick.settings.imposterCount < maxImp) {
     state.quick.settings.imposterCount++;
     updateQuickSettingsUI();
   }
 });
+el.quickSettingHint.addEventListener('change', () => {
+  state.quick.settings.imposterGetsHint = el.quickSettingHint.checked;
+});
+el.quickSettingCat.addEventListener('change', () => {
+  state.quick.settings.imposterGetsCategory = el.quickSettingCat.checked;
+});
+el.quickSettingTeam.addEventListener('change', () => {
+  state.quick.settings.imposterSeesTeammates = el.quickSettingTeam.checked;
+});
 
-wireYesNoGroup(el.quickHintGroup, (v) => { state.quick.settings.imposterGetsHint = v; });
-wireYesNoGroup(el.quickCatGroup, (v) => { state.quick.settings.imposterGetsCategory = v; });
-wireYesNoGroup(el.quickTeamGroup, (v) => { state.quick.settings.imposterSeesTeammates = v; });
-
+// --- Pass & Play (Quick Local Game) ---
 function renderQuickPlayers() {
   const list = state.quick.players;
-  el.quickCountBadge.textContent = `${list.length} / 24`;
+  el.quickCountBadge.textContent = `${list.length} / 12`;
   el.quickEmptyHint.hidden = list.length >= 3;
-  el.quickToSettingsBtn.disabled = list.length < 3;
-  el.quickToSettingsBtn.textContent = list.length < 3
-    ? `Add ${3 - list.length} More Player${3 - list.length === 1 ? '' : 's'}`
-    : `Continue to Game Settings (${list.length} Players) →`;
+  el.quickStartBtn.disabled = list.length < 3;
+  el.quickStartBtn.textContent = list.length < 3
+    ? `Start Game (Need ${3 - list.length} More)`
+    : `Start Game (${list.length} Players)`;
+  updateQuickSettingsUI();
 
   el.quickPlayerList.innerHTML = '';
   list.forEach((name, idx) => {
@@ -538,8 +468,8 @@ function addQuickPlayer() {
     showToast('Enter a player name first.', true);
     return;
   }
-  if (state.quick.players.length >= 24) {
-    showToast('Maximum 24 players.', true);
+  if (state.quick.players.length >= 12) {
+    showToast('Maximum 12 players.', true);
     return;
   }
   if (state.quick.players.some((p) => p.toLowerCase() === raw.toLowerCase())) {
@@ -560,20 +490,14 @@ el.quickNameInput.addEventListener('keydown', (e) => {
   }
 });
 
-el.quickToSettingsBtn.addEventListener('click', () => {
-  updateQuickSettingsUI();
-  showScreen('QUICK_SETTINGS');
-});
-el.quickBackToPlayersBtn.addEventListener('click', () => showScreen('HOME'));
-
 async function startQuickGame() {
-  setLoading(true, 'Dealing cards from C BST...');
+  setLoading(true, 'Picking word from C BST...');
   try {
     const data = await apiJson('/api/quick-game', {
       method: 'POST',
       body: JSON.stringify({
         playerNames: state.quick.players,
-        category: state.quick.category,
+        category: el.quickCategorySelect.value,
         imposterCount: state.quick.settings.imposterCount,
         imposterGetsHint: state.quick.settings.imposterGetsHint,
         imposterGetsCategory: state.quick.settings.imposterGetsCategory,
@@ -599,21 +523,62 @@ async function startQuickGame() {
   }
 }
 
-function renderQuickPeek(animateDeal = false) {
+function populateRoleCard({
+  backEl, roleTagEl, wordEl, hintEl, catEl, teammateEl, subEl,
+  isImposter, word, hint, category, teammates
+}) {
+  backEl.classList.toggle('is-imposter', isImposter);
+  hintEl.hidden = true;
+  catEl.hidden = true;
+  teammateEl.hidden = true;
+  subEl.hidden = true;
+
+  if (isImposter) {
+    roleTagEl.textContent = 'IMPOSTER';
+    wordEl.textContent = 'You are Imposter!';
+    if (hint) {
+      hintEl.innerHTML = '';
+      const b = document.createElement('strong');
+      b.textContent = 'Hint: ';
+      hintEl.append(b, document.createTextNode(hint));
+      hintEl.hidden = false;
+    }
+    if (category) {
+      catEl.innerHTML = '';
+      const b = document.createElement('strong');
+      b.textContent = 'Category: ';
+      catEl.append(b, document.createTextNode(category));
+      catEl.hidden = false;
+    }
+    if (teammates && teammates.length) {
+      teammateEl.textContent = `Teammate(s): ${teammates.join(', ')}`;
+      teammateEl.hidden = false;
+    }
+    if (!hint && !category && (!teammates || !teammates.length)) {
+      subEl.textContent = 'Blend in and guess the word!';
+      subEl.hidden = false;
+    }
+  } else {
+    roleTagEl.textContent = 'CREWMATE';
+    wordEl.textContent = word || '---';
+    if (category) {
+      catEl.innerHTML = '';
+      const b = document.createElement('strong');
+      b.textContent = 'Category: ';
+      catEl.append(b, document.createTextNode(category));
+      catEl.hidden = false;
+    } else {
+      subEl.textContent = 'Give a subtle clue!';
+      subEl.hidden = false;
+    }
+  }
+}
+
+function renderQuickPeek() {
   const round = state.quick.round;
   const idx = state.quick.peekIndex;
   const player = round.players[idx];
-
-  el.quickSealCard.classList.remove('is-unsealed', 'card-exit', 'card-enter');
-  if (animateDeal) {
-    void el.quickSealCard.offsetWidth;
-    el.quickSealCard.classList.add('card-enter');
-    el.quickHandoverBanner.classList.remove('handover-bounce');
-    void el.quickHandoverBanner.offsetWidth;
-    el.quickHandoverBanner.classList.add('handover-bounce');
-  }
-
-  el.quickNextPlayerBtn.disabled = true;
+  el.quickFlipCard.classList.remove('is-flipped');
   el.quickPeekProgressText.textContent = `${idx + 1} / ${round.players.length}`;
   el.quickPeekPlayerName.textContent = player.name;
 
@@ -622,10 +587,9 @@ function renderQuickPeek(animateDeal = false) {
     : [];
 
   populateRoleCard({
-    backEl: el.quickSealContent,
+    backEl: el.quickFlipBack,
     roleTagEl: el.quickRoleTag,
     wordEl: el.quickWordDisplay,
-    imgEl: el.quickWordImage,
     hintEl: el.quickHintLine,
     catEl: el.quickCatLine,
     teammateEl: el.quickTeammateLine,
@@ -638,50 +602,9 @@ function renderQuickPeek(animateDeal = false) {
   });
 
   el.quickNextPlayerBtn.textContent = idx + 1 < round.players.length
-    ? 'Hide & Pass to Next Player →'
-    : 'Hide & Show Turn Circle →';
+    ? 'I Peeked — Next Player'
+    : 'Everyone Peeked — Show Turn Circle';
 }
-
-el.quickSealCover.addEventListener('click', () => {
-  el.quickSealCard.classList.add('is-unsealed');
-  el.quickNextPlayerBtn.disabled = false;
-});
-
-el.quickHideCoverBtn.addEventListener('click', () => {
-  el.quickSealCard.classList.remove('is-unsealed');
-});
-
-el.quickStartBtn.addEventListener('click', startQuickGame);
-el.quickNextPlayerBtn.addEventListener('click', () => {
-  const round = state.quick.round;
-  if (!round) return;
-
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  el.quickSealCard.classList.remove('is-unsealed');
-
-  const advance = () => {
-    if (state.quick.peekIndex + 1 < round.players.length) {
-      state.quick.peekIndex++;
-      renderQuickPeek(true);
-    } else {
-      el.quickDiscussCategory.textContent = round.category;
-      el.quickRevealBox.hidden = true;
-      el.quickRevealBox.classList.remove('visible');
-      el.quickRevealAnswerBtn.hidden = false;
-      el.quickPlayAgainBtn.hidden = true;
-      state.quick.turnIndex = 0;
-      renderQuickDiscussCircle();
-      showScreen('QUICK_DISCUSS');
-    }
-  };
-
-  if (reduced) {
-    advance();
-  } else {
-    el.quickSealCard.classList.add('card-exit');
-    setTimeout(advance, 260);
-  }
-});
 
 function renderQuickDiscussCircle() {
   const round = state.quick.round;
@@ -702,6 +625,25 @@ function renderQuickDiscussCircle() {
     renderQuickDiscussCircle();
   });
 }
+
+el.quickStartBtn.addEventListener('click', startQuickGame);
+el.quickNextPlayerBtn.addEventListener('click', () => {
+  const round = state.quick.round;
+  if (!round) return;
+  if (state.quick.peekIndex + 1 < round.players.length) {
+    state.quick.peekIndex++;
+    renderQuickPeek();
+  } else {
+    el.quickDiscussCategory.textContent = round.category;
+    el.quickRevealBox.hidden = true;
+    el.quickRevealBox.classList.remove('visible');
+    el.quickRevealAnswerBtn.hidden = false;
+    el.quickPlayAgainBtn.hidden = true;
+    state.quick.turnIndex = 0;
+    renderQuickDiscussCircle();
+    showScreen('QUICK_DISCUSS');
+  }
+});
 
 el.quickShuffleOrderBtn.addEventListener('click', () => {
   const round = state.quick.round;
@@ -725,7 +667,7 @@ el.quickNextSpeakerBtn.addEventListener('click', () => {
   }
 });
 
-el.quickCancelBtn.addEventListener('click', () => showScreen('QUICK_SETTINGS'));
+el.quickCancelBtn.addEventListener('click', () => showScreen('HOME'));
 el.quickEditPlayersBtn.addEventListener('click', () => showScreen('HOME'));
 
 el.quickRevealAnswerBtn.addEventListener('click', () => {
@@ -743,20 +685,35 @@ el.quickRevealAnswerBtn.addEventListener('click', () => {
 
 el.quickPlayAgainBtn.addEventListener('click', startQuickGame);
 
-// --- Online API & Socket ---
+// Tap-and-hold flip for Pass & Play
+el.quickFlipCard.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  el.quickFlipCard.classList.add('is-flipped');
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach((evt) => {
+  el.quickFlipCard.addEventListener(evt, () => el.quickFlipCard.classList.remove('is-flipped'));
+});
+
+// --- API & Socket Helpers ---
 async function apiJson(url, options = {}) {
   const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
-  if (state.token) headers.Authorization = `Bearer ${state.token}`;
+  if (state.token) {
+    headers.Authorization = `Bearer ${state.token}`;
+  }
   const res = await fetch(url, { ...options, headers });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  if (!res.ok) {
+    throw new Error(data.error || `Request failed (${res.status})`);
+  }
   return data;
 }
 
 function emitAction(event, payload = {}) {
   if (!state.socket) return;
   state.socket.emit(event, payload, (ack) => {
-    if (ack && !ack.ok && ack.error) showToast(ack.error, true);
+    if (ack && !ack.ok && ack.error) {
+      showToast(ack.error, true);
+    }
   });
 }
 
@@ -775,11 +732,17 @@ function clearSession() {
 }
 
 function connectSocket() {
-  if (state.socket) state.socket.disconnect();
-  const socket = io({ auth: { token: state.token } });
+  if (state.socket) {
+    state.socket.disconnect();
+  }
+  const socket = io({
+    auth: { token: state.token }
+  });
   state.socket = socket;
+
   socket.on('connect', () => setConnectionStatus(true));
   socket.on('disconnect', () => setConnectionStatus(false));
+
   socket.on('connect_error', (err) => {
     setConnectionStatus(false);
     if (err.message === 'Unauthorized session') {
@@ -787,6 +750,7 @@ function connectSocket() {
       showToast('Session expired. Please join again.', true);
     }
   });
+
   socket.on('state:update', ({ room, me, notice }) => {
     if (notice) showToast(notice, false);
     applyState(room, me);
@@ -799,7 +763,9 @@ function applyState(room, me) {
   state.me = me;
   state.playerId = me.playerId;
 
-  if (room.serverTime) state.serverOffsetMs = room.serverTime - Date.now();
+  if (room.serverTime) {
+    state.serverOffsetMs = room.serverTime - Date.now();
+  }
   if (room.phaseEndsAt && room.phaseEndsAt !== state.lastPhaseEndsAt) {
     const nowServer = Date.now() + state.serverOffsetMs;
     state.phaseDurationMs = Math.max(1000, room.phaseEndsAt - nowServer);
@@ -809,7 +775,7 @@ function applyState(room, me) {
   if (prevPhase !== room.phase) {
     state.lastPhase = room.phase;
     state.selectedVoteId = null;
-    el.onlineSealCard.classList.remove('is-unsealed');
+    el.revealCard.classList.remove('is-flipped');
     if (room.phase === 'RESULT') {
       triggerStagedResultReveal();
       launchConfetti();
@@ -839,19 +805,24 @@ function renderLobby(room, me) {
     const li = document.createElement('li');
     li.className = `player-item${p.connected ? '' : ' disconnected'}`;
     li.style.animationDelay = `${idx * 40}ms`;
+
     const left = document.createElement('div');
     left.className = 'player-name-wrap';
     left.textContent = p.name + (p.id === me.playerId ? ' (You)' : '');
+
     const right = document.createElement('div');
-    const b = document.createElement('span');
     if (p.isHost) {
+      const b = document.createElement('span');
       b.className = 'badge badge-host';
       b.textContent = 'HOST';
+      right.appendChild(b);
     } else {
+      const b = document.createElement('span');
       b.className = `badge ${p.ready ? 'badge-ready' : 'badge-wait'}`;
       b.textContent = p.ready ? 'READY' : 'WAITING';
+      right.appendChild(b);
     }
-    right.appendChild(b);
+
     li.append(left, right);
     el.lobbyPlayerList.appendChild(li);
   });
@@ -860,12 +831,19 @@ function renderLobby(room, me) {
   if (isHost) {
     el.readyToggleBtn.hidden = true;
     el.startGameBtn.hidden = false;
+
     const connected = room.players.filter((p) => p.connected);
     const unready = connected.filter((p) => !p.isHost && !p.ready);
-    el.startGameBtn.disabled = connected.length < room.minPlayers || unready.length > 0;
-    el.lobbyHelperText.textContent = connected.length < room.minPlayers
-      ? `Need ${room.minPlayers - connected.length} more player(s) to start.`
-      : (unready.length > 0 ? `Waiting for ${unready.length} player(s) to ready up.` : 'Everyone is ready!');
+    const canStart = connected.length >= room.minPlayers && unready.length === 0;
+    el.startGameBtn.disabled = !canStart;
+
+    if (connected.length < room.minPlayers) {
+      el.lobbyHelperText.textContent = `Need ${room.minPlayers - connected.length} more player(s) to start.`;
+    } else if (unready.length > 0) {
+      el.lobbyHelperText.textContent = `Waiting for ${unready.length} player(s) to ready up.`;
+    } else {
+      el.lobbyHelperText.textContent = 'Everyone is ready!';
+    }
   } else {
     el.readyToggleBtn.hidden = false;
     el.startGameBtn.hidden = true;
@@ -875,26 +853,36 @@ function renderLobby(room, me) {
     el.lobbyHelperText.textContent = 'Waiting for host to start the round.';
   }
 
-  const s = room.settings || { imposterCount: 1, imposterGetsHint: true, imposterGetsCategory: true, imposterSeesTeammates: true };
-  const maxImp = Math.max(1, room.players.length);
+  // Sync lobby settings UI
+  const s = room.settings || {
+    imposterCount: 1,
+    imposterGetsHint: false,
+    imposterGetsCategory: false,
+    imposterSeesTeammates: true
+  };
+  const maxImp = maxImpostersFor(room.players.length);
   const shownImp = Math.min(s.imposterCount, maxImp);
   el.lobbySettingsReadonly.hidden = isHost;
   el.lobbyImpCount.textContent = String(shownImp);
-  el.lobbyImposterMaxHint.textContent = `${shownImp} imposter${shownImp > 1 ? 's' : ''} (1–${maxImp})`;
+  el.lobbyImposterMaxHint.textContent = `${shownImp} imposter${shownImp > 1 ? 's' : ''} (max ${maxImp})`;
   el.lobbyImpMinus.disabled = !isHost || shownImp <= 1;
   el.lobbyImpPlus.disabled = !isHost || shownImp >= maxImp;
-  syncYesNoGroup(el.lobbyHintGroup, s.imposterGetsHint, !isHost);
-  syncYesNoGroup(el.lobbyCatGroup, s.imposterGetsCategory, !isHost);
-  syncYesNoGroup(el.lobbyTeamGroup, s.imposterSeesTeammates, !isHost);
+  el.lobbySettingHint.checked = Boolean(s.imposterGetsHint);
+  el.lobbySettingCat.checked = Boolean(s.imposterGetsCategory);
+  el.lobbySettingTeam.checked = Boolean(s.imposterSeesTeammates);
+  el.lobbySettingHint.disabled = !isHost;
+  el.lobbySettingCat.disabled = !isHost;
+  el.lobbySettingTeam.disabled = !isHost;
 }
 
 function renderReveal(room, me) {
-  el.skipRevealBtn.hidden = room.hostId !== me.playerId;
+  const isHost = room.hostId === me.playerId;
+  el.skipRevealBtn.hidden = !isHost;
+
   populateRoleCard({
     backEl: el.revealFlipBack,
     roleTagEl: el.revealRoleTag,
     wordEl: el.revealWordDisplay,
-    imgEl: el.revealWordImage,
     hintEl: el.revealHintLine,
     catEl: el.revealCatLine,
     teammateEl: el.revealTeammateLine,
@@ -906,9 +894,6 @@ function renderReveal(room, me) {
     teammates: me.teammates
   });
 }
-
-el.onlineSealCover.addEventListener('click', () => el.onlineSealCard.classList.add('is-unsealed'));
-el.onlineHideCoverBtn.addEventListener('click', () => el.onlineSealCard.classList.remove('is-unsealed'));
 
 function renderPlay(room, me) {
   const play = room.play || { clues: [], turnOrder: [], currentTurnIndex: 0 };
@@ -949,6 +934,7 @@ function renderPlay(room, me) {
 function renderVoting(room, me) {
   const voting = room.voting || { votedCount: 0, totalVoters: 0 };
   el.votedCountBadge.textContent = `${voting.votedCount} / ${voting.totalVoters}`;
+
   if (me.hasVoted) {
     const target = room.players.find((p) => p.id === me.myVoteTargetId);
     el.votingInstruction.textContent = `Vote locked in for ${target ? target.name : 'player'}. Waiting for others...`;
@@ -983,16 +969,22 @@ function renderVoting(room, me) {
 function triggerStagedResultReveal() {
   for (const t of state.resultTimers) clearTimeout(t);
   state.resultTimers = [];
+
   const stages = [el.stageVotes, el.stageImposter, el.stageWord];
   stages.forEach((s) => s.classList.remove('visible'));
+
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const delays = reduced ? [0, 0, 0] : [180, 700, 1250];
-  stages.forEach((s, idx) => state.resultTimers.push(setTimeout(() => s.classList.add('visible'), delays[idx])));
+  stages.forEach((s, idx) => {
+    const id = setTimeout(() => s.classList.add('visible'), delays[idx]);
+    state.resultTimers.push(id);
+  });
 }
 
 function renderResult(room, me) {
   const res = room.result;
   if (!res) return;
+
   const isCrewWin = res.outcome === 'CREWMATES_WIN';
   el.resultOutcomePill.textContent = isCrewWin ? 'CREWMATES WIN' : 'IMPOSTER WINS';
   el.resultTitle.textContent = isCrewWin ? 'Imposter Caught!' : 'Imposter Escaped!';
@@ -1006,13 +998,14 @@ function renderResult(room, me) {
     const li = document.createElement('li');
     li.className = 'tally-item';
     const nameSpan = document.createElement('span');
-    nameSpan.textContent = v.playerName + (res.imposterIds?.includes(v.playerId) ? ' (Imposter)' : '');
+    nameSpan.textContent = v.playerName + (v.playerId === res.imposterId ? ' (Imposter)' : '');
     const countSpan = document.createElement('span');
     countSpan.className = 'count-pill';
     countSpan.textContent = `${v.count} vote${v.count === 1 ? '' : 's'}`;
     li.append(nameSpan, countSpan);
     el.resultVoteList.appendChild(li);
   }
+
   const isHost = room.hostId === me.playerId;
   el.playAgainBtn.hidden = !isHost;
   el.resultWaitText.hidden = isHost;
@@ -1025,32 +1018,64 @@ setInterval(() => {
   const remainingMs = Math.max(0, room.phaseEndsAt - nowServer);
   const secs = Math.ceil(remainingMs / 1000);
   const pct = Math.max(0, Math.min(100, (remainingMs / state.phaseDurationMs) * 100));
-  if (room.phase === 'REVEAL') { el.revealTimer.textContent = `${secs}s`; el.revealProgress.style.width = `${pct}%`; }
-  else if (room.phase === 'PLAY') { el.playTimer.textContent = `${secs}s`; el.playProgress.style.width = `${pct}%`; }
-  else if (room.phase === 'VOTING') { el.votingTimer.textContent = `${secs}s`; el.votingProgress.style.width = `${pct}%`; }
+
+  if (room.phase === 'REVEAL') {
+    el.revealTimer.textContent = `${secs}s`;
+    el.revealProgress.style.width = `${pct}%`;
+  } else if (room.phase === 'PLAY') {
+    el.playTimer.textContent = `${secs}s`;
+    el.playProgress.style.width = `${pct}%`;
+  } else if (room.phase === 'VOTING') {
+    el.votingTimer.textContent = `${secs}s`;
+    el.votingProgress.style.width = `${pct}%`;
+  }
 }, 150);
 
+el.revealCard.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  el.revealCard.classList.add('is-flipped');
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach((evt) => {
+  el.revealCard.addEventListener(evt, () => el.revealCard.classList.remove('is-flipped'));
+});
+
 el.createRoomBtn.addEventListener('click', async () => {
+  const playerName = el.playerNameInput.value;
   setLoading(true, 'Creating room...');
   try {
-    const data = await apiJson('/api/rooms', { method: 'POST', body: JSON.stringify({ playerName: el.playerNameInput.value }) });
+    const data = await apiJson('/api/rooms', {
+      method: 'POST',
+      body: JSON.stringify({ playerName })
+    });
     state.token = data.token;
     sessionStorage.setItem(TOKEN_KEY, data.token);
     applyState(data.room, data.me);
     connectSocket();
-  } catch (err) { showToast(err.message, true); } finally { setLoading(false); }
+  } catch (err) {
+    showToast(err.message, true);
+  } finally {
+    setLoading(false);
+  }
 });
 
 el.joinRoomBtn.addEventListener('click', async () => {
+  const playerName = el.playerNameInput.value;
   const code = el.roomCodeInput.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
   setLoading(true, 'Joining room...');
   try {
-    const data = await apiJson(`/api/rooms/${encodeURIComponent(code)}/join`, { method: 'POST', body: JSON.stringify({ playerName: el.playerNameInput.value }) });
+    const data = await apiJson(`/api/rooms/${encodeURIComponent(code)}/join`, {
+      method: 'POST',
+      body: JSON.stringify({ playerName })
+    });
     state.token = data.token;
     sessionStorage.setItem(TOKEN_KEY, data.token);
     applyState(data.room, data.me);
     connectSocket();
-  } catch (err) { showToast(err.message, true); } finally { setLoading(false); }
+  } catch (err) {
+    showToast(err.message, true);
+  } finally {
+    setLoading(false);
+  }
 });
 
 el.copyCodeBtn.addEventListener('click', async () => {
@@ -1059,72 +1084,80 @@ el.copyCodeBtn.addEventListener('click', async () => {
     await navigator.clipboard.writeText(state.room.code);
     el.copyCodeBtn.textContent = 'Copied!';
     setTimeout(() => { el.copyCodeBtn.textContent = 'Copy Code'; }, 1500);
-  } catch { showToast(`Room code: ${state.room.code}`, false); }
+  } catch {
+    showToast(`Room code: ${state.room.code}`, false);
+  }
 });
 
-el.categorySelect.addEventListener('change', () => emitAction('lobby:category', { category: el.categorySelect.value }));
+el.categorySelect.addEventListener('change', () => {
+  emitAction('lobby:category', { category: el.categorySelect.value });
+});
+
 el.lobbyImpMinus.addEventListener('click', () => {
   const cur = state.room?.settings?.imposterCount || 1;
   if (cur > 1) emitAction('lobby:settings', { imposterCount: cur - 1 });
 });
 el.lobbyImpPlus.addEventListener('click', () => {
   const cur = state.room?.settings?.imposterCount || 1;
-  const maxImp = Math.max(1, state.room?.players?.length || 3);
+  const maxImp = maxImpostersFor(state.room?.players?.length || 3);
   if (cur < maxImp) emitAction('lobby:settings', { imposterCount: cur + 1 });
 });
-wireYesNoGroup(el.lobbyHintGroup, (v) => emitAction('lobby:settings', { imposterGetsHint: v }));
-wireYesNoGroup(el.lobbyCatGroup, (v) => emitAction('lobby:settings', { imposterGetsCategory: v }));
-wireYesNoGroup(el.lobbyTeamGroup, (v) => emitAction('lobby:settings', { imposterSeesTeammates: v }));
+el.lobbySettingHint.addEventListener('change', () => {
+  emitAction('lobby:settings', { imposterGetsHint: el.lobbySettingHint.checked });
+});
+el.lobbySettingCat.addEventListener('change', () => {
+  emitAction('lobby:settings', { imposterGetsCategory: el.lobbySettingCat.checked });
+});
+el.lobbySettingTeam.addEventListener('change', () => {
+  emitAction('lobby:settings', { imposterSeesTeammates: el.lobbySettingTeam.checked });
+});
 
 el.readyToggleBtn.addEventListener('click', () => {
   if (!state.room || !state.me) return;
   const selfPlayer = state.room.players.find((p) => p.id === state.me.playerId);
   emitAction('lobby:ready', { ready: !selfPlayer?.ready });
 });
+
 el.startGameBtn.addEventListener('click', () => emitAction('game:start'));
 el.skipRevealBtn.addEventListener('click', () => emitAction('reveal:skip'));
+
 el.submitClueBtn.addEventListener('click', () => {
   const clue = el.clueInput.value;
   el.clueInput.value = '';
   emitAction('play:clue', { clue });
 });
-el.confirmVoteBtn.addEventListener('click', () => { if (state.selectedVoteId) emitAction('voting:cast', { targetId: state.selectedVoteId }); });
-el.playAgainBtn.addEventListener('click', () => emitAction('result:playAgain'));
-el.leaveBtn.addEventListener('click', () => { emitAction('room:leave'); clearSession(); });
 
-function renderQuickCategoryPills(categories) {
-  const allCats = [{ name: 'All', count: null }, ...categories];
-  el.quickCategoryPills.innerHTML = '';
-  for (const c of allCats) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `cat-pill${state.quick.category === c.name ? ' active' : ''}`;
-    btn.textContent = c.count !== null ? `${c.name} (${c.count})` : 'All Categories';
-    btn.addEventListener('click', () => {
-      state.quick.category = c.name;
-      el.quickCategoryPills.querySelectorAll('.cat-pill').forEach((p) => p.classList.remove('active'));
-      btn.classList.add('active');
-    });
-    el.quickCategoryPills.appendChild(btn);
-  }
-}
+el.confirmVoteBtn.addEventListener('click', () => {
+  if (!state.selectedVoteId) return;
+  emitAction('voting:cast', { targetId: state.selectedVoteId });
+});
+
+el.playAgainBtn.addEventListener('click', () => emitAction('result:playAgain'));
+
+el.leaveBtn.addEventListener('click', () => {
+  emitAction('room:leave');
+  clearSession();
+});
 
 async function bootstrap() {
   renderQuickPlayers();
-  renderQuickCategoryPills([]);
 
   try {
     const catData = await apiJson('/api/categories');
-    const cats = catData.categories || [];
-    renderQuickCategoryPills(cats);
-    for (const c of cats) {
-      const opt = document.createElement('option');
-      opt.value = c.name;
-      opt.textContent = `${c.name} (${c.count})`;
-      el.categorySelect.appendChild(opt);
+    for (const c of catData.categories || []) {
+      const label = `${c.name} (${c.count})`;
+      const opt1 = document.createElement('option');
+      opt1.value = c.name;
+      opt1.textContent = label;
+      el.categorySelect.appendChild(opt1);
+
+      const opt2 = document.createElement('option');
+      opt2.value = c.name;
+      opt2.textContent = label;
+      el.quickCategorySelect.appendChild(opt2);
     }
   } catch {
-    // Non-fatal
+    // Non-fatal on home screen
   }
 
   if (state.token) {
@@ -1134,22 +1167,28 @@ async function bootstrap() {
       const data = await apiJson('/api/rooms/me');
       applyState(data.room, data.me);
       connectSocket();
-    } catch { clearSession(); } finally { setLoading(false); }
+    } catch {
+      clearSession();
+    } finally {
+      setLoading(false);
+    }
   } else {
     showScreen('HOME');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setTimeout(() => dismissSplash(reduced), reduced ? 0 : 950);
+    setTimeout(() => dismissSplash(reduced), reduced ? 0 : 1050);
   }
 }
 
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
+
   let refreshing = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (refreshing) return;
     refreshing = true;
     window.location.reload();
   });
+
   const promptUpdate = (worker) => {
     if (!worker) return;
     el.updateBanner.hidden = false;
@@ -1159,13 +1198,18 @@ function registerServiceWorker() {
       worker.postMessage({ type: 'SKIP_WAITING' });
     };
   };
+
   navigator.serviceWorker.register('/sw.js').then((reg) => {
-    if (reg.waiting) promptUpdate(reg.waiting);
+    if (reg.waiting) {
+      promptUpdate(reg.waiting);
+    }
     reg.addEventListener('updatefound', () => {
       const newWorker = reg.installing;
       if (!newWorker) return;
       newWorker.addEventListener('statechange', () => {
-        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) promptUpdate(newWorker);
+        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+          promptUpdate(newWorker);
+        }
       });
     });
   }).catch(() => {});
