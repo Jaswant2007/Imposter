@@ -9,7 +9,7 @@ export const PHASES = Object.freeze({
 });
 
 export const MIN_PLAYERS = 3;
-export const MAX_PLAYERS = 12;
+export const MAX_PLAYERS = 24;
 
 const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -42,8 +42,7 @@ export function secureShuffle(items) {
  * recently imposters have a much lower probability of repeating.
  */
 export function pickWeightedImposters(candidates, requestedCount, lastImposterKeys = new Set()) {
-  const maxAllowed = Math.max(1, Math.floor((candidates.length - 1) / 2));
-  const count = Math.max(1, Math.min(requestedCount, maxAllowed));
+  const count = Math.max(1, Math.min(requestedCount, candidates.length));
   const pool = candidates.map((item) => ({
     item,
     weight: lastImposterKeys.has(item.id ?? item) ? 1 : 12
@@ -378,7 +377,7 @@ export class GameManager {
     }
     if (partial.imposterCount !== undefined) {
       const n = Number(partial.imposterCount);
-      if (Number.isInteger(n) && n >= 1 && n <= 3) {
+      if (Number.isInteger(n) && n >= 1 && n <= MAX_PLAYERS) {
         room.settings.imposterCount = n;
       }
     }
