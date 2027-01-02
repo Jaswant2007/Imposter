@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import express from 'express';
 import { Server as SocketIOServer } from 'socket.io';
 import { BstClient } from './bstClient.js';
-import { GameManager } from './gameEngine.js';
+import { GameManager, pickWeightedImposters, secureShuffle } from './gameEngine.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
@@ -61,7 +61,16 @@ export function createAppServer({ bstClient = new BstClient(), durations = {} } 
   // Pass-and-Play (single-device) round setup powered by the C BST engine
   app.post('/api/quick-game', async (req, res) => {
     try {
-      const { playerNames, category = 'All' } = req.body || {};
+      const {
+        playerNames,
+        category = 'All',
+        imposterCount = 1,
+        imposterGetsHint = false,
+        imposterGetsCategory = false,
+        imposterSeesTeammates = true,
+        recentWordKeys = [],
+        lastImposterNames = []
+      } = req.body || {};
       if (!Array.isArray(playerNames)) {
         return res.status(400).json({ error: 'playerNames must be an array.' });
       }
@@ -81,18 +90,33 @@ export function createAppServer({ bstClient = new BstClient(), durations = {} } 
         return res.status(400).json({ error: 'Add between 3 and 12 players to start.' });
       }
 
-      const picked = await bstClient.selectRandomWord(category);
-      const imposterIdx = crypto.randomInt(0, cleaned.length);
-      const players = cleaned.map((name, idx) => ({
-        id: `local-${idx + 1}`,
-        name,
-        isImposter: idx === imposterIdx
+      const excludedKeys = new Set(
+        Array.isArray(recentWordKeys) ? recentWordKeys.map(Number).filter(Number.isFinite) : []
+      );
+      const picked = await bstClient.selectRandomWord(category, excludedKeys);
+
+      const candidates = cleaned.map((name, idx) => ({ id: name, name, idx }));
+      const lastImposters = new Set(Array.isArray(lastImposterNames) ? lastImposterNames : []);
+      const chosenImposters = pickWeightedImposters(candidates, Number(imposterCount) || 1, lastImposters);
+      const imposterNameSet = new Set(chosenImposters.map((c) => c.name));
+
+      const players = candidates.map((c) => ({
+        id: `local-${c.idx + 1}`,
+        name: c.name,
+        isImposter: imposterNameSet.has(c.name)
       }));
 
+      const turnOrder = secureShuffle(players.map((p) => p.id));
+
       return res.json({
+        wordKey: picked.key,
         word: picked.word,
         category: picked.category,
-        imposterId: players[imposterIdx].id,
+        hint: imposterGetsHint ? (picked.hint || null) : null,
+        imposterGetsCategory: Boolean(imposterGetsCategory),
+        imposterSeesTeammates: Boolean(imposterSeesTeammates),
+        imposterNames: Array.from(imposterNameSet),
+        turnOrder,
         players
       });
     } catch (err) {
@@ -192,6 +216,10 @@ export function createAppServer({ bstClient = new BstClient(), durations = {} } 
 
     socket.on('lobby:category', handle(({ category }) => {
       gameManager.setCategory(roomCode, playerId, category);
+    }));
+
+    socket.on('lobby:settings', handle((settings) => {
+      gameManager.updateSettings(roomCode, playerId, settings);
     }));
 
     socket.on('game:start', handle(async () => {

@@ -28,13 +28,43 @@ function generateToken() {
   return crypto.randomBytes(32).toString('hex');
 }
 
-function secureShuffle(items) {
+export function secureShuffle(items) {
   const arr = [...items];
   for (let i = arr.length - 1; i > 0; i--) {
     const j = crypto.randomInt(0, i + 1);
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   return arr;
+}
+
+/**
+ * Weighted random selection without replacement so players who were
+ * recently imposters have a much lower probability of repeating.
+ */
+export function pickWeightedImposters(candidates, requestedCount, lastImposterKeys = new Set()) {
+  const maxAllowed = Math.max(1, Math.floor((candidates.length - 1) / 2));
+  const count = Math.max(1, Math.min(requestedCount, maxAllowed));
+  const pool = candidates.map((item) => ({
+    item,
+    weight: lastImposterKeys.has(item.id ?? item) ? 1 : 12
+  }));
+
+  const chosen = [];
+  for (let i = 0; i < count && pool.length > 0; i++) {
+    const totalWeight = pool.reduce((sum, entry) => sum + entry.weight, 0);
+    let roll = crypto.randomInt(0, totalWeight);
+    let pickedIdx = 0;
+    for (let j = 0; j < pool.length; j++) {
+      roll -= pool[j].weight;
+      if (roll < 0) {
+        pickedIdx = j;
+        break;
+      }
+    }
+    chosen.push(pool[pickedIdx].item);
+    pool.splice(pickedIdx, 1);
+  }
+  return chosen;
 }
 
 function sanitizeName(name) {
@@ -53,7 +83,8 @@ function createEmptyRound(number = 0) {
     secretWord: null,
     wordKey: null,
     wordCategory: null,
-    imposterId: null,
+    wordHint: null,
+    imposterIds: new Set(),
     turnOrder: [],
     turnIndex: 0,
     clues: [],
@@ -76,7 +107,7 @@ export class GameManager {
       votingMs: durations.votingMs ?? 30000
     };
     this.rooms = new Map();
-    this.tokenIndex = new Map(); // token -> { roomCode, playerId }
+    this.tokenIndex = new Map();
   }
 
   _clearTimer(room) {
@@ -151,6 +182,14 @@ export class GameManager {
       hostId: playerId,
       phase: PHASES.LOBBY,
       category: 'All',
+      settings: {
+        imposterCount: 1,
+        imposterGetsHint: false,
+        imposterGetsCategory: false,
+        imposterSeesTeammates: true
+      },
+      recentWordKeys: [],
+      lastImposterIds: new Set(),
       players: new Map([[playerId, player]]),
       round: createEmptyRound(0),
       phaseEndsAt: null,
@@ -263,11 +302,9 @@ export class GameManager {
       }
     }
 
-    if (room.phase === PHASES.VOTING) {
-      if (this._haveAllConnectedVoted(room)) {
-        this._tallyAndFinishVoting(room);
-        return;
-      }
+    if (room.phase === PHASES.VOTING && this._haveAllConnectedVoted(room)) {
+      this._tallyAndFinishVoting(room);
+      return;
     }
 
     this._emit(room, hostChanged ? 'Host migrated to another player.' : null);
@@ -331,6 +368,32 @@ export class GameManager {
     this._emit(room);
   }
 
+  updateSettings(roomCode, playerId, partial = {}) {
+    const room = this._requireRoom(roomCode);
+    if (room.hostId !== playerId) {
+      throw new Error('Only the host can change game settings.');
+    }
+    if (room.phase !== PHASES.LOBBY) {
+      throw new Error('Settings can only be changed in the lobby.');
+    }
+    if (partial.imposterCount !== undefined) {
+      const n = Number(partial.imposterCount);
+      if (Number.isInteger(n) && n >= 1 && n <= 3) {
+        room.settings.imposterCount = n;
+      }
+    }
+    if (partial.imposterGetsHint !== undefined) {
+      room.settings.imposterGetsHint = Boolean(partial.imposterGetsHint);
+    }
+    if (partial.imposterGetsCategory !== undefined) {
+      room.settings.imposterGetsCategory = Boolean(partial.imposterGetsCategory);
+    }
+    if (partial.imposterSeesTeammates !== undefined) {
+      room.settings.imposterSeesTeammates = Boolean(partial.imposterSeesTeammates);
+    }
+    this._emit(room);
+  }
+
   async startGame(roomCode, playerId) {
     const room = this._requireRoom(roomCode);
     if (room.hostId !== playerId) {
@@ -350,9 +413,26 @@ export class GameManager {
       throw new Error('All players must be ready before starting.');
     }
 
-    const picked = await this.bstClient.selectRandomWord(room.category);
-    const imposterIdx = crypto.randomInt(0, connected.length);
-    const imposterId = connected[imposterIdx].id;
+    const picked = await this.bstClient.selectRandomWord(
+      room.category,
+      new Set(room.recentWordKeys)
+    );
+
+    if (picked.key !== undefined) {
+      room.recentWordKeys.push(picked.key);
+      if (room.recentWordKeys.length > 40) {
+        room.recentWordKeys.shift();
+      }
+    }
+
+    const chosenImposters = pickWeightedImposters(
+      connected,
+      room.settings.imposterCount,
+      room.lastImposterIds
+    );
+    const imposterIds = new Set(chosenImposters.map((p) => p.id));
+    room.lastImposterIds = new Set(imposterIds);
+
     const turnOrder = secureShuffle(connected.map((p) => p.id));
 
     room.round = {
@@ -360,7 +440,8 @@ export class GameManager {
       secretWord: picked.word,
       wordKey: picked.key,
       wordCategory: picked.category,
-      imposterId,
+      wordHint: picked.hint || null,
+      imposterIds,
       turnOrder,
       turnIndex: 0,
       clues: [],
@@ -511,9 +592,12 @@ export class GameManager {
 
     const isTie = topIds.length !== 1;
     const ejectedId = isTie ? null : topIds[0];
-    const imposterCaught = !isTie && ejectedId === room.round.imposterId;
+    const imposterCaught = !isTie && room.round.imposterIds.has(ejectedId);
 
-    const imposter = room.players.get(room.round.imposterId);
+    const imposterIds = Array.from(room.round.imposterIds);
+    const imposterNames = imposterIds
+      .map((id) => room.players.get(id)?.name || 'Unknown');
+
     const voteCounts = Array.from(room.players.values())
       .map((p) => ({
         playerId: p.id,
@@ -528,7 +612,8 @@ export class GameManager {
     } else if (isTie) {
       reason = 'The vote ended in a tie! Nobody was ejected, so the Imposter wins!';
     } else if (imposterCaught) {
-      reason = `${imposter ? imposter.name : 'The Imposter'} was caught by the crew!`;
+      const ejected = room.players.get(ejectedId);
+      reason = `${ejected ? ejected.name : 'An Imposter'} was caught by the crew!`;
     } else {
       const ejected = room.players.get(ejectedId);
       reason = `${ejected ? ejected.name : 'An innocent player'} was ejected! The Imposter escapes!`;
@@ -539,8 +624,10 @@ export class GameManager {
       reason,
       isTie,
       ejectedId,
-      imposterId: room.round.imposterId,
-      imposterName: imposter ? imposter.name : 'Unknown',
+      imposterId: imposterIds[0] || null,
+      imposterIds,
+      imposterName: imposterNames.join(', '),
+      imposterNames,
       secretWord: room.round.secretWord,
       wordCategory: room.round.wordCategory,
       voteCounts
@@ -595,6 +682,7 @@ export class GameManager {
       code: room.code,
       phase: room.phase,
       category: room.category,
+      settings: { ...room.settings },
       hostId: room.hostId,
       roundNumber: room.round.number,
       serverTime: Date.now(),
@@ -638,12 +726,14 @@ export class GameManager {
         role: null,
         word: null,
         wordCategory: null,
+        wordHint: null,
+        teammates: [],
         hasVoted: false,
         myVoteTargetId: null
       };
     }
 
-    const isImposter = playerId === room.round.imposterId;
+    const isImposter = room.round.imposterIds.has(playerId);
 
     if (room.phase === PHASES.RESULT) {
       return {
@@ -651,17 +741,31 @@ export class GameManager {
         role: isImposter ? 'IMPOSTER' : 'CREWMATE',
         word: room.round.secretWord,
         wordCategory: room.round.wordCategory,
+        wordHint: room.round.wordHint,
+        teammates: [],
         hasVoted,
         myVoteTargetId
       };
     }
 
-    // During REVEAL, PLAY, VOTING: Imposter NEVER receives word, wordKey, or wordCategory
+    let teammates = [];
+    if (isImposter && room.settings.imposterSeesTeammates && room.round.imposterIds.size > 1) {
+      teammates = Array.from(room.round.imposterIds)
+        .filter((id) => id !== playerId)
+        .map((id) => room.players.get(id)?.name)
+        .filter(Boolean);
+    }
+
+    // Imposter NEVER receives word or wordKey; only receives hint/category if explicitly enabled
     return {
       playerId,
       role: isImposter ? 'IMPOSTER' : 'CREWMATE',
       word: isImposter ? null : room.round.secretWord,
-      wordCategory: isImposter ? null : room.round.wordCategory,
+      wordCategory: isImposter
+        ? (room.settings.imposterGetsCategory ? room.round.wordCategory : null)
+        : room.round.wordCategory,
+      wordHint: isImposter && room.settings.imposterGetsHint ? room.round.wordHint : null,
+      teammates,
       hasVoted,
       myVoteTargetId
     };

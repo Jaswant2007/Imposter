@@ -1,14 +1,14 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { GameManager, PHASES, MAX_PLAYERS } from '../server/gameEngine.js';
+import { GameManager, PHASES, MAX_PLAYERS, pickWeightedImposters } from '../server/gameEngine.js';
 
-function createMockBstClient(word = 'Submarine', key = 42, category = 'Objects') {
+function createMockBstClient(word = 'Submarine', key = 42, category = 'Objects', hint = 'Underwater') {
   return {
     async getCategories() {
       return { total: 1, categories: [{ name: category, count: 1 }] };
     },
     async selectRandomWord() {
-      return { key, category, word, poolSize: 1 };
+      return { key, category, word, hint, poolSize: 1 };
     }
   };
 }
@@ -140,7 +140,7 @@ describe('GameManager state machine and secrecy', () => {
     gm.playAgain(code, p1.player.id);
     assert.equal(p1.room.phase, PHASES.LOBBY);
     assert.equal(p1.room.round.secretWord, null);
-    assert.equal(p1.room.round.imposterId, null);
+    assert.equal(p1.room.round.imposterIds.size, 0);
     assert.equal(gm.getPrivateState(p1.room, p1.player.id).role, null);
   });
 
@@ -151,5 +151,52 @@ describe('GameManager state machine and secrecy', () => {
 
     gm.markDisconnected(p1.room.code, p1.player.id);
     assert.equal(p1.room.hostId, p2.player.id);
+  });
+
+  it('supports multi-imposter settings, optional hint/category/teammates, and anti-repeat weighting', async () => {
+    const gm = new GameManager({
+      bstClient: createMockBstClient('Train', 202, 'Vehicles', 'Iron tracks'),
+      durations: { revealMs: 5000, turnMs: 5000, votingMs: 5000 }
+    });
+
+    const players = [gm.createRoom('P1')];
+    const code = players[0].room.code;
+    for (let i = 2; i <= 5; i++) {
+      const joined = gm.joinRoom(code, `P${i}`);
+      gm.setReady(code, joined.player.id, true);
+      players.push(joined);
+    }
+
+    gm.updateSettings(code, players[0].player.id, {
+      imposterCount: 2,
+      imposterGetsHint: true,
+      imposterGetsCategory: true,
+      imposterSeesTeammates: true
+    });
+
+    await gm.startGame(code, players[0].player.id);
+    const privs = players.map((p) => gm.getPrivateState(players[0].room, p.player.id));
+    const imposters = privs.filter((s) => s.role === 'IMPOSTER');
+    const crewmates = privs.filter((s) => s.role === 'CREWMATE');
+
+    assert.equal(imposters.length, 2);
+    assert.equal(crewmates.length, 3);
+    for (const imp of imposters) {
+      assert.equal(imp.word, null);
+      assert.equal(imp.wordHint, 'Iron tracks');
+      assert.equal(imp.wordCategory, 'Vehicles');
+      assert.equal(imp.teammates.length, 1);
+    }
+
+    // Weighted imposter selection strongly avoids repeating last imposter
+    const candidates = [{ id: 'A' }, { id: 'B' }, { id: 'C' }, { id: 'D' }];
+    let repeatCount = 0;
+    for (let i = 0; i < 60; i++) {
+      const picked = pickWeightedImposters(candidates, 1, new Set(['A']));
+      if (picked[0].id === 'A') repeatCount++;
+    }
+    assert.ok(repeatCount < 15, `Expected A to repeat rarely, got ${repeatCount}/60`);
+
+    gm._clearTimer(players[0].room);
   });
 });
