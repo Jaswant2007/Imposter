@@ -546,8 +546,15 @@ html, body {
   background: rgba(46, 196, 182, 0.08);
 }
 
+.roster-btn.is-locked,
+.roster-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .roster-btn:hover {
+  .roster-btn:hover:not(:disabled) {
     border-color: var(--primary);
     transform: translateY(-1px);
   }

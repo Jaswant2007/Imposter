@@ -705,29 +705,37 @@ function renderQuickRoster() {
     const li = document.createElement('li');
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `roster-btn${isViewed ? ' is-viewed' : ''}`;
+    btn.className = `roster-btn${isViewed ? ' is-viewed is-locked' : ''}`;
+    btn.disabled = isViewed;
 
     const nameSpan = document.createElement('span');
     nameSpan.textContent = p.name;
 
     const badge = document.createElement('span');
     badge.className = `badge ${isViewed ? 'badge-ready' : 'badge-wait'}`;
-    badge.textContent = isViewed ? 'Viewed ✓' : 'Tap to View';
+    badge.textContent = isViewed ? 'Locked 🔒' : 'Tap to View';
 
     btn.append(nameSpan, badge);
-    btn.addEventListener('click', () => openQuickPlayerCard(idx));
+    if (!isViewed) {
+      btn.addEventListener('click', () => openQuickPlayerCard(idx));
+    }
     li.appendChild(btn);
     el.quickRosterList.appendChild(li);
   });
 }
 
 function openQuickPlayerCard(idx) {
+  if (state.quick.viewedIndices.has(idx)) {
+    showToast('Card already viewed and locked.', true);
+    return;
+  }
   const round = state.quick.round;
   const player = round.players[idx];
   state.quick.activePlayerIdx = idx;
 
   el.quickVaultCard.classList.remove('is-unlocked');
   el.quickGotItBtn.disabled = true;
+  el.quickBackToRosterBtn.hidden = false;
   el.quickPeekPlayerBadge.textContent = player.name;
 
   const mates = player.isImposter && round.imposterSeesTeammates
@@ -753,8 +761,10 @@ function openQuickPlayerCard(idx) {
 }
 
 el.quickDecryptBtn.addEventListener('click', () => {
+  state.quick.viewedIndices.add(state.quick.activePlayerIdx);
   el.quickVaultCard.classList.add('is-unlocked');
   el.quickGotItBtn.disabled = false;
+  el.quickBackToRosterBtn.hidden = true;
   sfx.decrypt();
   vibrate(18);
 });
